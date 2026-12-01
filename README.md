@@ -172,10 +172,12 @@ installed only beside its plugin and put back on that plugin's entry by a
 `json` edit, each block woven into the chart's own files at its slot, where the
 install trims it for a plugin the project lacks.
 
-Two things are excluded from the comparison, deliberately and visibly:
-`.changeset/` and `pnpm-lock.yaml`. The pruner rewrites a changeset's
-frontmatter to drop a removed package, and a plugin restoring that would be
-rewriting release history it does not own.
+Three things are excluded from the comparison, deliberately and visibly:
+`.changeset/`, `pnpm-lock.yaml` and `scripts/duplication-budget.json`. The
+pruner rewrites a changeset's frontmatter to drop a removed package, and a
+plugin restoring that would be rewriting release history it does not own. The
+duplication budget is set to the tree as it stands by every prune and every
+`plugin:add`, so it follows the project's shape, like the lockfile.
 
 ## Adding a plugin
 
