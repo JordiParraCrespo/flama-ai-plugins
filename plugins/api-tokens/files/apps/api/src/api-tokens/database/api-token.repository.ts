@@ -8,6 +8,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { None, type Option, Some } from 'oxide.ts';
 import { DataSource, IsNull, MoreThan, type Repository } from 'typeorm';
+import { inTransaction } from '../../database/transaction-context';
 import { ApiTokenMapper } from '../api-tokens.mapper';
 import type { ApiTokenEntity } from '../domain/api-token.entity';
 import { ApiTokenOrmEntity } from './api-token.orm-entity';
@@ -96,6 +97,41 @@ export class ApiTokenRepository implements ApiTokenRepositoryPort {
 
   async touchLastUsedAt(id: string, at: Date): Promise<void> {
     await this.repository.update({ id: id as AggregateID }, { lastUsedAt: at });
+  }
+
+  /**
+   * One transaction for every token and its event. The rows are locked as they
+   * are read, so a redelivery running beside the first waits and then finds
+   * them revoked, rather than both raising events. `@>` on the jsonb pin, after
+   * the `userId` index has narrowed the rows to one owner's.
+   */
+  async revokePinnedTo(userId: string, organizationId: string, now: Date): Promise<string[]> {
+    const revoked = await inTransaction(this.dataSource, async (manager) => {
+      const repository = manager.getRepository(ApiTokenOrmEntity);
+      const records = await repository
+        .createQueryBuilder('token')
+        .setLock('pessimistic_write')
+        .where('token.userId = :userId', { userId })
+        .andWhere('token.revokedAt IS NULL')
+        .andWhere('token.organizationIds @> :pin::jsonb', {
+          pin: JSON.stringify([organizationId]),
+        })
+        .getMany();
+      const tokens = records.map((record) => this.mapper.toDomain(record));
+      for (const token of tokens) {
+        token.revoke(now);
+        await repository.save(this.mapper.toPersistence(token));
+      }
+      await this.outbox.stageEvents(
+        manager,
+        tokens.flatMap((token) => token.domainEvents),
+      );
+      return tokens;
+    });
+    if (revoked.length === 0) return [];
+    for (const token of revoked) token.clearEvents();
+    await this.outbox.wake();
+    return revoked.map((token) => token.id);
   }
 
   async findAll(): Promise<ApiTokenEntity[]> {

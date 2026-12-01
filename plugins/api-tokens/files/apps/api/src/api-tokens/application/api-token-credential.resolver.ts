@@ -1,6 +1,8 @@
 import { AppError } from '@flama/backend-core';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import type { OrganizationMembershipPort } from '../../auth/application/organization-membership.port';
 import type { ScopedCredentialPort } from '../../auth/application/scoped-credential.port';
+import { ORGANIZATION_MEMBERSHIP } from '../../auth/auth.di-tokens';
 import { CredentialErrors } from '../../auth/domain/auth.errors';
 import type {
   CredentialOwner,
@@ -11,13 +13,15 @@ import type { UserRepositoryPort } from '../../users/database/user.repository.po
 import { USER_REPOSITORY } from '../../users/user.di-tokens';
 import { API_TOKEN_REPOSITORY } from '../api-tokens.di-tokens';
 import type { ApiTokenRepositoryPort } from '../database/api-token.repository.port';
+import type { ApiTokenEntity } from '../domain/api-token.entity';
 import { ApiTokenErrors } from '../domain/api-token.errors';
 import { hashApiTokenSecret, isApiTokenSecret } from '../domain/api-token-secret.factory';
 
 /**
  * API tokens as the API's scoped credential: a `flama_pat_…` secret is looked
- * up by digest and checked for revocation, expiry and source IP, and its
- * owner is loaded as they are right now.
+ * up by digest and checked for revocation, expiry, source IP and an
+ * organization pin its owner has left, and its owner is loaded as they are
+ * right now.
  */
 @Injectable()
 export class ApiTokenCredentialResolver implements ScopedCredentialPort {
@@ -28,6 +32,11 @@ export class ApiTokenCredentialResolver implements ScopedCredentialPort {
     private readonly apiTokens: ApiTokenRepositoryPort,
     @Inject(USER_REPOSITORY)
     private readonly users: UserRepositoryPort,
+    // Bound by the organizations module. Without it nobody belongs to any
+    // organization, so a token pinned to one is refused.
+    @Optional()
+    @Inject(ORGANIZATION_MEMBERSHIP)
+    private readonly memberships: OrganizationMembershipPort | undefined,
   ) {}
 
   recognises(secret: string): boolean {
@@ -48,6 +57,9 @@ export class ApiTokenCredentialResolver implements ScopedCredentialPort {
     // Revoked and expired share the credential error: distinguishing them
     // would tell an attacker which of their guesses used to be real.
     if (rejection) throw new AppError(CredentialErrors.INVALID_CREDENTIAL);
+    if (!(await this.ownerStillHoldsPin(token))) {
+      throw new AppError(CredentialErrors.INVALID_CREDENTIAL);
+    }
 
     // Best-effort usage stamp — never let it fail the request.
     void this.apiTokens
@@ -64,6 +76,21 @@ export class ApiTokenCredentialResolver implements ScopedCredentialPort {
       expiresAt: token.expiresAt,
       prefix: token.prefix,
     };
+  }
+
+  /**
+   * Whether the owner is still a member of every organization the token is
+   * pinned to. Ending a membership revokes the tokens pinned there through the
+   * outbox (`MembershipEndedDomainEventHandler`); this is the backstop for the
+   * moment before that is delivered, and for an organization deleted outright.
+   * A token that follows its owner's memberships costs nothing here; a pinned
+   * one costs one read of the owner's memberships.
+   */
+  private async ownerStillHoldsPin(token: ApiTokenEntity): Promise<boolean> {
+    const pinned = token.organizationIds;
+    if (!pinned || pinned.length === 0) return true;
+    const held = new Set((await this.memberships?.findOrganizationIdsForUser(token.userId)) ?? []);
+    return pinned.every((organizationId) => held.has(organizationId));
   }
 
   /**
