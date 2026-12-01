@@ -37,6 +37,9 @@
       ".github/workflows/ci.yml": [
         "ci-checks"
       ],
+      "apps/api/src/__tests__/access-log-redaction.spec.ts": [
+        "access-log-not-a-credential"
+      ],
       "apps/api/src/app.module.ts": [
         "api-module-imports",
         "api-modules"
@@ -301,6 +304,11 @@
       "file": ".github/workflows/ci.yml",
       "anchor": "ci-checks",
       "source": "blocks/_github_workflows_ci_yml.txt"
+    },
+    {
+      "file": "apps/api/src/__tests__/access-log-redaction.spec.ts",
+      "anchor": "access-log-not-a-credential",
+      "source": "blocks/apps_api_src___tests___access-log-redaction_spec_ts.txt"
     },
     {
       "file": "apps/api/src/app.module.ts",
