@@ -10,6 +10,7 @@ COPY packages/auth/package.json ./packages/auth/
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/tsconfig/package.json ./packages/tsconfig/
 COPY packages/frontend/design-system/web/package.json ./packages/frontend/design-system/web/
+COPY packages/frontend/react-hooks/package.json ./packages/frontend/react-hooks/
 COPY packages/frontend/core/package.json ./packages/frontend/core/
 COPY packages/frontend/admin/package.json ./packages/frontend/admin/
 COPY packages/frontend/api-client/package.json ./packages/frontend/api-client/
@@ -34,10 +35,17 @@ RUN find /usr/share/nginx/html -type f \
       -exec sh -c 'gzip -9c "$1" > "$1.gz"' _ {} \;
 ENV API_UPSTREAM=api:3001
 # Origins the Content-Security-Policy in nginx.conf admits beyond 'self'. None
-# by default: the container's environment sets them, for a third-party service
-# the app talks to or a VITE_API_URL on a different origin.
+# by default: the container's environment sets them. CSP_CONNECT_ORIGINS
+# (`connect-src`) is for a third-party service the app talks to or a
+# VITE_API_URL on a different origin; CSP_SCRIPT_ORIGINS (`script-src`) only
+# for a host the app loads code from.
+ENV CSP_CONNECT_ORIGINS=""
+ENV CSP_SCRIPT_ORIGINS=""
+# The variable there was before the two above. Set, it is added to
+# `connect-src` only (it used to widen `script-src` too); prefer
+# CSP_CONNECT_ORIGINS.
 ENV CSP_EXTRA_ORIGINS=""
-ENV NGINX_ENVSUBST_FILTER='(API_UPSTREAM|CSP_EXTRA_ORIGINS)'
+ENV NGINX_ENVSUBST_FILTER='(API_UPSTREAM|CSP_CONNECT_ORIGINS|CSP_SCRIPT_ORIGINS|CSP_EXTRA_ORIGINS)'
 COPY apps/admin-web/nginx.conf /etc/nginx/templates/default.conf.template
 EXPOSE 3000
 CMD ["nginx", "-g", "daemon off;"]
