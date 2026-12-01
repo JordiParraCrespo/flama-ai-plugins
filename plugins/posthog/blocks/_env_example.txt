@@ -7,9 +7,12 @@
 VITE_POSTHOG_KEY=
 VITE_POSTHOG_HOST=
 # The origins the web image's Content-Security-Policy must admit for PostHog
-# (docker compose passes this to nginx; see apps/web/nginx.conf). These are the
-# EU endpoints, matching the host's default.
-CSP_EXTRA_ORIGINS=https://eu.i.posthog.com https://eu-assets.i.posthog.com
+# (docker compose passes these to nginx; see apps/web/nginx.conf): the SDK
+# posts to the ingest host and fetches from the assets host, and runs the
+# script it lazy-loads from the assets host only. These are the EU endpoints,
+# matching the host's default.
+CSP_CONNECT_ORIGINS=https://eu.i.posthog.com https://eu-assets.i.posthog.com
+CSP_SCRIPT_ORIGINS=https://eu-assets.i.posthog.com
 # flama:end web
 
 # flama:end posthog
