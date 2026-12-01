@@ -45,10 +45,6 @@
         "guarded-handlers",
         "handler-imports"
       ],
-      "apps/api/src/config/data-source.ts": [
-        "entities",
-        "entity-imports"
-      ],
       "apps/mobile/lib/flama.ts": [
         "app-imports",
         "app-modules"
@@ -325,16 +321,6 @@
       "file": "apps/api/src/auth/__tests__/endpoint-policies.spec.ts",
       "anchor": "guarded-handlers",
       "source": "blocks/apps_api_src_auth___tests___endpoint-policies_spec_ts_1.txt"
-    },
-    {
-      "file": "apps/api/src/config/data-source.ts",
-      "anchor": "entity-imports",
-      "source": "blocks/apps_api_src_config_data-source_ts.txt"
-    },
-    {
-      "file": "apps/api/src/config/data-source.ts",
-      "anchor": "entities",
-      "source": "blocks/apps_api_src_config_data-source_ts_1.txt"
     },
     {
       "file": "apps/mobile/lib/flama.ts",
