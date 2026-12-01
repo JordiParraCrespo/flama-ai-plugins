@@ -5,10 +5,13 @@ import { CommandHandler, type ICommandHandler } from '@nestjs/cqrs';
 import type { AbilityPort } from '../../../auth/application/ability.port';
 import type { OrganizationMembershipPort } from '../../../auth/application/organization-membership.port';
 import { ABILITY, ORGANIZATION_MEMBERSHIP } from '../../../auth/auth.di-tokens';
+import { CredentialErrors } from '../../../auth/domain/auth.errors';
 import { API_TOKEN_REPOSITORY } from '../../api-tokens.di-tokens';
+import { ApiTokenMapper } from '../../api-tokens.mapper';
 import type { ApiTokenRepositoryPort } from '../../database/api-token.repository.port';
 import { ApiTokenEntity } from '../../domain/api-token.entity';
 import { ApiTokenErrors } from '../../domain/api-token.errors';
+import { mintingRefusal, type PresentingCredential } from '../../domain/minting-reach.policy';
 import { CreateApiTokenCommand } from './create-api-token.command';
 
 /** How many usable tokens one user may hold at a time. */
@@ -32,6 +35,10 @@ export interface CreateApiTokenResult {
  * credentials safe: **a token may never carry more reach than its creator**.
  * The creator's effective ability is rebuilt here from their roles rather than
  * trusted from the request, and every requested scope is checked against it.
+ * A token minted with a scoped credential (another token, an OAuth grant) is
+ * also held to that credential's reach, and one minted with a token to its
+ * lifetime and allowlist too (`minting-reach.policy.ts`), so `tokens:write`
+ * cannot turn a narrow or short-lived credential into a full or lasting one.
  */
 @CommandHandler(CreateApiTokenCommand)
 export class CreateApiTokenCommandHandler
@@ -47,6 +54,7 @@ export class CreateApiTokenCommandHandler
     private readonly memberships: OrganizationMembershipPort | undefined,
     @Inject(ABILITY)
     private readonly abilities: AbilityPort,
+    private readonly mapper: ApiTokenMapper,
   ) {}
 
   async execute(command: CreateApiTokenCommand): Promise<CreateApiTokenResult> {
@@ -54,17 +62,19 @@ export class CreateApiTokenCommandHandler
       { id: command.actor.id, role: command.actor.role },
       { activeOrganizationId: command.actor.activeOrganizationId ?? null },
     );
-
-    const exceeded = ungrantableScopes(ability, command.scopes);
-    if (exceeded.length > 0) {
+    const refusal = mintingRefusal(
+      ungrantableScopes(ability, command.scopes),
+      await this.reachOf(command.actor.credential),
+      command,
+      new Date(),
+    );
+    if (refusal) {
       throw new AppError(ApiTokenErrors.SCOPES_EXCEED_GRANTER, {
-        detail: `The caller may not grant: ${exceeded.join(', ')}`,
-        extensions: { ungrantableScopes: exceeded },
+        detail: refusal.detail,
+        extensions: { ungrantableScopes: refusal.ungrantableScopes },
       });
     }
-
     await this.assertMemberOfRequestedOrganizations(command);
-
     const { token, secret } = ApiTokenEntity.issue({
       userId: command.actor.id,
       name: command.name,
@@ -84,19 +94,25 @@ export class CreateApiTokenCommandHandler
     return { tokenId: token.id, secret };
   }
 
+  /** The presenting credential's reach; a token's lifetime and allowlist are on its row. */
+  private async reachOf(credential: PresentingCredential | undefined) {
+    if (!credential?.apiTokenId) return credential && this.mapper.toMintingReach(credential);
+    const token = await this.apiTokenRepository.findOneById(credential.apiTokenId);
+    // Gone since the guard resolved it: refused as the guard would have.
+    if (token.isNone()) throw new AppError(CredentialErrors.INVALID_CREDENTIAL);
+    return this.mapper.toMintingReach(credential, token.unwrap());
+  }
+
   /**
-   * Restricting a token to organizations the creator has no part in would
-   * either be a no-op or an attempt to probe for organization ids, so it is
-   * refused outright.
+   * Restricting a token to organizations the creator has no part in would be a
+   * no-op or a probe for organization ids, so it is refused outright.
    */
   private async assertMemberOfRequestedOrganizations(
     command: CreateApiTokenCommand,
   ): Promise<void> {
     if (!command.organizationIds || command.organizationIds.length === 0) return;
-
-    const memberOf = new Set(
-      (await this.memberships?.findOrganizationIdsForUser(command.actor.id)) ?? [],
-    );
+    const held = await this.memberships?.findOrganizationIdsForUser(command.actor.id);
+    const memberOf = new Set(held ?? []);
     const foreign = command.organizationIds.filter((id) => !memberOf.has(id));
     if (foreign.length > 0) throw new AppError(ApiTokenErrors.NOT_A_MEMBER);
   }

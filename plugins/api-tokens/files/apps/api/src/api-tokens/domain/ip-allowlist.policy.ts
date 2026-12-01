@@ -141,3 +141,86 @@ export function isIpAllowed(
   if (!address) return false;
   return allowlist.some((entry) => matchesIpRule(entry, address));
 }
+
+/** A rule as sixteen bytes and a prefix of 128 bits: an IPv4 rule as its mapped range. */
+interface Net {
+  bytes: number[];
+  bits: number;
+}
+
+/**
+ * An allowlist entry as a range of the IPv6 space, or `null` if malformed. An
+ * IPv4 rule is its IPv4-mapped range (`::ffff:0:0/96` and below), which is how
+ * `matchesIpRule` already reads one against a dual-stack address.
+ */
+function toNet(entry: string): Net | null {
+  const segments = entry.trim().split('/');
+  if (segments.length > 2) return null;
+  const [network, prefix] = segments;
+  if (prefix !== undefined && !/^\d{1,3}$/.test(prefix)) return null;
+  const bytes = toBytes(network);
+  if (!bytes) return null;
+  // `::ffff:203.0.113.0/120` collapses to four bytes, but its prefix counts 128 bits.
+  const writtenAsIPv6 = network.includes(':');
+  const span = writtenAsIPv6 ? 128 : bytes.length * 8;
+  const bits = prefix === undefined ? span : Number(prefix);
+  if (bits > span) return null;
+  if (bytes.length === 16) return { bytes, bits };
+  return { bytes: mappedIPv6(bytes), bits: writtenAsIPv6 ? bits : bits + 96 };
+}
+
+function prefixEquals(left: number[], right: number[], bits: number): boolean {
+  const wholeBytes = Math.floor(bits / 8);
+  for (let index = 0; index < wholeBytes; index += 1) {
+    if (left[index] !== right[index]) return false;
+  }
+  const remainder = bits % 8;
+  if (remainder === 0) return true;
+  const mask = 0xff << (8 - remainder);
+  return (left[wholeBytes] & mask) === (right[wholeBytes] & mask);
+}
+
+const contains = (outer: Net, inner: Net) =>
+  inner.bits >= outer.bits && prefixEquals(inner.bytes, outer.bytes, outer.bits);
+
+const overlaps = (a: Net, b: Net) => prefixEquals(a.bytes, b.bytes, Math.min(a.bits, b.bits));
+
+/** `net` with one more prefix bit, set to `bit`. */
+function half(net: Net, bit: 0 | 1): Net {
+  const bytes = [...net.bytes];
+  const index = Math.floor(net.bits / 8);
+  const mask = 0x80 >> (net.bits % 8);
+  bytes[index] = bit ? bytes[index] | mask : bytes[index] & ~mask;
+  return { bytes, bits: net.bits + 1 };
+}
+
+/**
+ * Is every address in `net` admitted by `outers` together? A range two
+ * adjacent rules cover between them (`/25` and `/25`) is covered though no
+ * single rule holds it. A range is split only while some rule overlaps it, so
+ * the walk is bounded by the rules' depth, never by the range's size.
+ */
+function covered(net: Net, outers: readonly Net[]): boolean {
+  if (outers.some((outer) => contains(outer, net))) return true;
+  if (net.bits >= 128 || !outers.some((outer) => overlaps(outer, net))) return false;
+  return covered(half(net, 0), outers) && covered(half(net, 1), outers);
+}
+
+/**
+ * Does the allowlist `inner` admit only addresses `outer` admits? An empty or
+ * absent `outer` admits any, so anything is within it; an empty or absent
+ * `inner` admits any, so it is within only such an `outer`. A malformed entry
+ * is within nothing.
+ */
+export function allowlistWithin(
+  inner: readonly string[] | null | undefined,
+  outer: readonly string[] | null | undefined,
+): boolean {
+  if (!outer || outer.length === 0) return true;
+  if (!inner || inner.length === 0) return false;
+  const outers = outer.map(toNet).filter((net): net is Net => net !== null);
+  return inner.every((entry) => {
+    const net = toNet(entry);
+    return net !== null && covered(net, outers);
+  });
+}

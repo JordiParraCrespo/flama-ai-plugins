@@ -1,7 +1,9 @@
 import type { Mapper } from '@flama/backend-ddd';
 import { Injectable } from '@nestjs/common';
+import type { ScopeContext } from '../auth/domain/scope-context.types';
 import { ApiTokenOrmEntity } from './database/api-token.orm-entity';
 import { ApiTokenEntity } from './domain/api-token.entity';
+import type { MintingCredentialReach, PresentingCredential } from './domain/minting-reach.policy';
 import { ApiTokenResponseDto } from './dtos/api-token.response.dto';
 
 /**
@@ -13,6 +15,28 @@ import { ApiTokenResponseDto } from './dtos/api-token.response.dto';
 export class ApiTokenMapper
   implements Mapper<ApiTokenEntity, ApiTokenOrmEntity, ApiTokenResponseDto>
 {
+  /** The credential presenting a mint; none for a browser session. */
+  toPresentingCredential(
+    context: ScopeContext | null | undefined,
+  ): PresentingCredential | undefined {
+    if (!context) return undefined;
+    return {
+      scopes: context.scopes,
+      organizationIds: context.resourceScope.organizationIds,
+      apiTokenId: context.kind === 'api-token' ? context.credentialId : undefined,
+    };
+  }
+
+  /** A presenting credential's reach, bounded by the token it is, when it is one. */
+  toMintingReach(credential: PresentingCredential, token?: ApiTokenEntity): MintingCredentialReach {
+    return {
+      scopes: credential.scopes,
+      organizationIds: credential.organizationIds,
+      expiresAt: token?.expiresAt ?? null,
+      ipAllowlist: token?.ipAllowlist ?? null,
+    };
+  }
+
   toPersistence(entity: ApiTokenEntity): ApiTokenOrmEntity {
     const record = new ApiTokenOrmEntity();
     record.id = entity.id;

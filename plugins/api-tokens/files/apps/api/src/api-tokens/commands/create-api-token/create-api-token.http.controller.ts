@@ -72,6 +72,7 @@ export class CreateApiTokenHttpController {
           id: user.id,
           role: user.role,
           activeOrganizationId: session?.activeOrganizationId ?? null,
+          credential: this.mapper.toPresentingCredential(request.scopeContext),
         },
         name: body.name,
         scopes: body.scopes,
