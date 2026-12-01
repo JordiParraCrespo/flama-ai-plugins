@@ -1,6 +1,6 @@
 import { CommandBase, type CommandProps } from '@flama/backend-ddd';
 import type { Scope } from '@flama/shared';
-import type { MintingCredentialReach } from '../../domain/minting-reach.policy';
+import type { PresentingCredential } from '../../domain/minting-reach.policy';
 
 /** The principal minting the token, as the guard resolved it. */
 export interface ApiTokenActor {
@@ -10,7 +10,7 @@ export interface ApiTokenActor {
   /** Active organization, so org-scoped permission conditions resolve. */
   activeOrganizationId?: string | null;
   /** The scoped credential presenting the request, if it is not a browser session. */
-  credential?: MintingCredentialReach;
+  credential?: PresentingCredential;
 }
 
 export class CreateApiTokenCommand extends CommandBase {

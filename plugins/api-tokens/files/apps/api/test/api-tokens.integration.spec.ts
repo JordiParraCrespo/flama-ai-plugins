@@ -750,4 +750,39 @@ describe('API tokens & scopes (integration)', () => {
       expect(response.body?.code).toBe('TOKEN_008');
     });
   });
+  // --- a token minted with a token ---------------------------------------
+
+  /**
+   * The presenting token's lifetime is read from its row by the credential id
+   * the guard resolved: a child may not outlive it.
+   */
+  describe('minted with a token', () => {
+    it('refuses a child that would outlive the token minting it, and mints one that does not', async () => {
+      await grantOwnerPermissions([
+        { action: 'read', subject: 'ApiToken' },
+        { action: 'create', subject: 'ApiToken' },
+        { action: 'delete', subject: 'ApiToken' },
+      ]);
+      const parent = await mintToken({
+        name: 'short-lived-parent',
+        scopes: ['tokens:write'],
+        expiresInDays: 7,
+      });
+
+      const forever = await call('/api/v1/tokens', {
+        method: 'POST',
+        token: parent.token,
+        body: { name: 'forever-child', scopes: ['tokens:read'] },
+      });
+      expect(forever.status).toBe(403);
+      expect(forever.body?.code).toBe('TOKEN_002');
+
+      const within = await call('/api/v1/tokens', {
+        method: 'POST',
+        token: parent.token,
+        body: { name: 'bounded-child', scopes: ['tokens:read'], expiresInDays: 6 },
+      });
+      expect(within.status).toBe(201);
+    });
+  });
 });
