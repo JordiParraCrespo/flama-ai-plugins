@@ -297,6 +297,16 @@
       "needs": "mcp"
     },
     {
+      "file": "apps/api/src/api-tokens/__tests__/membership-ended.domain-event-handler.spec.ts",
+      "source": "snapshots/apps/api/src/api-tokens/__tests__/membership-ended.domain-event-handler.spec.ts",
+      "needs": "api-tokens"
+    },
+    {
+      "file": "apps/api/test/api-tokens.integration.spec.ts",
+      "source": "snapshots/apps/api/test/api-tokens.integration.spec.ts",
+      "needs": "api-tokens"
+    },
+    {
       "file": "e2e/tests/api/api-tokens.spec.ts",
       "source": "snapshots/e2e/tests/api/api-tokens.spec.ts",
       "needs": "api-tokens"
