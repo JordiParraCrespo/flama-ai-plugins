@@ -20,9 +20,18 @@ spec:
           env:
             - name: API_UPSTREAM
               value: {{ printf "%s-api:%v" .Release.Name .Values.api.port | quote }}
+            # Origins the nginx Content-Security-Policy admits beyond 'self',
+            # each left at the image default (none) when unset; see the app's
+            # Dockerfile and nginx.conf.
+            {{- with .Values.web.cspConnectOrigins }}
+            - name: CSP_CONNECT_ORIGINS
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.web.cspScriptOrigins }}
+            - name: CSP_SCRIPT_ORIGINS
+              value: {{ . | quote }}
+            {{- end }}
             {{- with .Values.web.cspExtraOrigins }}
-            # Origins the nginx Content-Security-Policy admits beyond 'self'.
-            # Unset leaves the image default (see the app's Dockerfile).
             - name: CSP_EXTRA_ORIGINS
               value: {{ . | quote }}
             {{- end }}

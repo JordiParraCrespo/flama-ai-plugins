@@ -30,14 +30,7 @@
       "packages/frontend/consumer/src/react/api-tokens.queries.ts",
       "packages/shared/src/schemas/api-token.schema.ts"
     ],
-    "slots": {
-      "apps/api/src/config/data-source.ts": [
-        "entities"
-      ],
-      "apps/api/src/database/seed.ts": [
-        "entities"
-      ]
-    },
+    "slots": {},
     "keeps": {
       "apps/api/src/migrations": "the schema history is one line: later migrations build on the token table, so a project without API tokens keeps it, empty"
     },
@@ -173,14 +166,6 @@
     {
       "file": "apps/api/src/auth/__tests__/endpoint-policies.spec.ts",
       "source": "snapshots/apps/api/src/auth/__tests__/endpoint-policies.spec.ts"
-    },
-    {
-      "file": "apps/api/src/config/data-source.ts",
-      "source": "snapshots/apps/api/src/config/data-source.ts"
-    },
-    {
-      "file": "apps/api/src/database/seed.ts",
-      "source": "snapshots/apps/api/src/database/seed.ts"
     },
     {
       "file": "e2e/tests/web/profile.spec.ts",

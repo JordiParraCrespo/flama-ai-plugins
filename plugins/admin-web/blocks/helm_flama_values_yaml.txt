@@ -1,9 +1,14 @@
 # flama:begin admin-web
 adminWeb:
-  # Extra origins for the nginx Content-Security-Policy (space separated).
-  # Empty admits none beyond 'self', as the image does by default. Set it for
-  # a third-party service the app talks to, or when VITE_API_URL points the
-  # bundle at an origin other than the one serving it.
+  # Origins the nginx Content-Security-Policy admits beyond 'self', space
+  # separated. Empty admits none, as the image does by default.
+  # cspConnectOrigins (`connect-src`): a third-party service the app talks to,
+  # and the API's origin when VITE_API_URL points the bundle elsewhere.
+  # cspScriptOrigins (`script-src`): only a host the app loads code from.
+  # cspExtraOrigins: the one setting there used to be, now read into
+  # `connect-src` only; prefer cspConnectOrigins.
+  cspConnectOrigins: ""
+  cspScriptOrigins: ""
   cspExtraOrigins: ""
   image: ghcr.io/your-org/flama-admin-web:latest
   replicas: 1

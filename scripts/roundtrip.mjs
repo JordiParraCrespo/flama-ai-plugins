@@ -36,8 +36,11 @@ const ROOT = resolve(HERE, '..');
  * Release bookkeeping the pruner rewrites and a plugin deliberately does not
  * restore — see `NOT_A_FEATURE` in extract.mjs. Excluded from the comparison
  * rather than silently tolerated, so the exclusion is visible in the output.
+ * The duplication budget is the same kind of thing: the prune and
+ * `plugin:add` each set it to the tree they leave, and `plugin:remove` (the
+ * pruner) to its own, so it follows the shape of the project, not the plugin.
  */
-const NOT_RESTORED = [':!.changeset', ':!pnpm-lock.yaml'];
+const NOT_RESTORED = [':!.changeset', ':!pnpm-lock.yaml', ':!scripts/duplication-budget.json'];
 
 /** Checks that need no workspace install, so they run in any sandbox. */
 const CHECKS = [

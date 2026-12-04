@@ -9,6 +9,7 @@ import { ApiTokenMapper } from './api-tokens.mapper';
 import { ApiTokenResource } from './api-tokens.resource';
 import { ApiTokenCredentialResolver } from './application/api-token-credential.resolver';
 import { ApiTokenRevokedDomainEventHandler } from './application/event-handlers/api-token-revoked.domain-event-handler';
+import { MembershipEndedDomainEventHandler } from './application/event-handlers/membership-ended.domain-event-handler';
 import { CreateApiTokenCommandHandler } from './commands/create-api-token/create-api-token.command-handler';
 import { CreateApiTokenHttpController } from './commands/create-api-token/create-api-token.http.controller';
 import { RevokeApiTokenCommandHandler } from './commands/revoke-api-token/revoke-api-token.command-handler';
@@ -66,6 +67,9 @@ const repositories: Provider[] = [{ provide: API_TOKEN_REPOSITORY, useClass: Api
     ...repositories,
     ApiTokenMapper,
     ApiTokenRevokedDomainEventHandler,
+    // A token pinned to an organization is revoked when its owner's
+    // membership there ends; the organizations module raises the event.
+    MembershipEndedDomainEventHandler,
     { provide: SCOPED_CREDENTIAL, useClass: ApiTokenCredentialResolver },
   ],
   exports: [SCOPED_CREDENTIAL],

@@ -113,26 +113,6 @@
       "file": "apps/api/src/auth/infrastructure/better-auth.config.ts",
       "anchor": "auth-plugins",
       "source": "blocks/apps_api_src_auth_infrastructure_better-auth_config_ts_1.txt"
-    },
-    {
-      "file": "apps/api/src/config/data-source.ts",
-      "anchor": "entity-imports",
-      "source": "blocks/apps_api_src_config_data-source_ts.txt"
-    },
-    {
-      "file": "apps/api/src/config/data-source.ts",
-      "anchor": "entities",
-      "source": "blocks/apps_api_src_config_data-source_ts_1.txt"
-    },
-    {
-      "file": "apps/api/src/database/seed.ts",
-      "anchor": "entity-imports",
-      "source": "blocks/apps_api_src_database_seed_ts.txt"
-    },
-    {
-      "file": "apps/api/src/database/seed.ts",
-      "anchor": "entities",
-      "source": "blocks/apps_api_src_database_seed_ts_1.txt"
     }
   ],
   "coOwned": [

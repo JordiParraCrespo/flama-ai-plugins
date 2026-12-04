@@ -37,6 +37,9 @@
       ".github/workflows/ci.yml": [
         "ci-checks"
       ],
+      "apps/api/src/__tests__/access-log-redaction.spec.ts": [
+        "access-log-not-a-credential"
+      ],
       "apps/api/src/app.module.ts": [
         "api-module-imports",
         "api-modules"
@@ -44,10 +47,6 @@
       "apps/api/src/auth/__tests__/endpoint-policies.spec.ts": [
         "guarded-handlers",
         "handler-imports"
-      ],
-      "apps/api/src/config/data-source.ts": [
-        "entities",
-        "entity-imports"
       ],
       "apps/mobile/lib/flama.ts": [
         "app-imports",
@@ -307,6 +306,11 @@
       "source": "blocks/_github_workflows_ci_yml.txt"
     },
     {
+      "file": "apps/api/src/__tests__/access-log-redaction.spec.ts",
+      "anchor": "access-log-not-a-credential",
+      "source": "blocks/apps_api_src___tests___access-log-redaction_spec_ts.txt"
+    },
+    {
       "file": "apps/api/src/app.module.ts",
       "anchor": "api-module-imports",
       "source": "blocks/apps_api_src_app_module_ts.txt"
@@ -325,16 +329,6 @@
       "file": "apps/api/src/auth/__tests__/endpoint-policies.spec.ts",
       "anchor": "guarded-handlers",
       "source": "blocks/apps_api_src_auth___tests___endpoint-policies_spec_ts_1.txt"
-    },
-    {
-      "file": "apps/api/src/config/data-source.ts",
-      "anchor": "entity-imports",
-      "source": "blocks/apps_api_src_config_data-source_ts.txt"
-    },
-    {
-      "file": "apps/api/src/config/data-source.ts",
-      "anchor": "entities",
-      "source": "blocks/apps_api_src_config_data-source_ts_1.txt"
     },
     {
       "file": "apps/mobile/lib/flama.ts",

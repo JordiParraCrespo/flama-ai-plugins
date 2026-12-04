@@ -15,6 +15,8 @@
       "apps/api/src/auth/infrastructure/organization-plugin.config.ts",
       "apps/api/src/auth/infrastructure/invitation-url.util.ts",
       "apps/api/src/auth/__tests__/invitation-url.util.spec.ts",
+      "apps/api/src/auth/infrastructure/closed-auth-paths.util.ts",
+      "apps/api/src/auth/__tests__/closed-auth-paths.spec.ts",
       "apps/api/src/authz/application",
       "apps/api/src/authz/commands",
       "apps/api/src/authz/database",
@@ -29,6 +31,7 @@
       "apps/api/src/authz/access-grant.mapper.ts",
       "apps/api/src/database/seed-organization.ts",
       "apps/api/test/access-grants.integration.spec.ts",
+      "apps/api/test/closed-auth-paths.integration.spec.ts",
       "apps/api/test/organization-access.integration.spec.ts",
       "apps/mcp/src/tools/organizations.tools.ts",
       "apps/mcp/src/tools/workspaces.tools.ts",
@@ -74,6 +77,47 @@
           }
         },
         "needs": "packages/frontend/consumer"
+      },
+      {
+        "file": "apps/api/module-graph.json",
+        "path": [
+          "modules"
+        ],
+        "set": {
+          "organizations": [
+            "roles",
+            "users"
+          ]
+        },
+        "setAt": [
+          3
+        ]
+      },
+      {
+        "file": "apps/api/module-graph.json",
+        "path": [
+          "modules",
+          "auth"
+        ],
+        "remove": [
+          "organizations"
+        ],
+        "at": [
+          0
+        ]
+      },
+      {
+        "file": "apps/api/module-graph.json",
+        "path": [
+          "modules",
+          "authz"
+        ],
+        "remove": [
+          "organizations"
+        ],
+        "at": [
+          0
+        ]
       }
     ],
     "regenerate": [
@@ -86,6 +130,8 @@
     "apps/api/src/auth/infrastructure/organization-plugin.config.ts": "files/apps/api/src/auth/infrastructure/organization-plugin.config.ts",
     "apps/api/src/auth/infrastructure/invitation-url.util.ts": "files/apps/api/src/auth/infrastructure/invitation-url.util.ts",
     "apps/api/src/auth/__tests__/invitation-url.util.spec.ts": "files/apps/api/src/auth/__tests__/invitation-url.util.spec.ts",
+    "apps/api/src/auth/infrastructure/closed-auth-paths.util.ts": "files/apps/api/src/auth/infrastructure/closed-auth-paths.util.ts",
+    "apps/api/src/auth/__tests__/closed-auth-paths.spec.ts": "files/apps/api/src/auth/__tests__/closed-auth-paths.spec.ts",
     "apps/api/src/authz/application": "files/apps/api/src/authz/application",
     "apps/api/src/authz/commands": "files/apps/api/src/authz/commands",
     "apps/api/src/authz/database": "files/apps/api/src/authz/database",
@@ -100,6 +146,7 @@
     "apps/api/src/authz/access-grant.mapper.ts": "files/apps/api/src/authz/access-grant.mapper.ts",
     "apps/api/src/database/seed-organization.ts": "files/apps/api/src/database/seed-organization.ts",
     "apps/api/test/access-grants.integration.spec.ts": "files/apps/api/test/access-grants.integration.spec.ts",
+    "apps/api/test/closed-auth-paths.integration.spec.ts": "files/apps/api/test/closed-auth-paths.integration.spec.ts",
     "apps/api/test/organization-access.integration.spec.ts": "files/apps/api/test/organization-access.integration.spec.ts",
     "apps/mobile/app/onboarding.tsx": "files/apps/mobile/app/onboarding.tsx",
     "apps/mobile/features/organizations": "files/apps/mobile/features/organizations",
@@ -172,10 +219,6 @@
     {
       "file": "apps/api/src/authz/authz.module.ts",
       "source": "snapshots/apps/api/src/authz/authz.module.ts"
-    },
-    {
-      "file": "apps/api/src/config/data-source.ts",
-      "source": "snapshots/apps/api/src/config/data-source.ts"
     },
     {
       "file": "apps/api/src/database/seed.ts",
@@ -252,6 +295,16 @@
       "file": "apps/mcp/src/tools/index.ts",
       "source": "snapshots/apps/mcp/src/tools/index.ts",
       "needs": "mcp"
+    },
+    {
+      "file": "apps/api/src/api-tokens/__tests__/membership-ended.domain-event-handler.spec.ts",
+      "source": "snapshots/apps/api/src/api-tokens/__tests__/membership-ended.domain-event-handler.spec.ts",
+      "needs": "api-tokens"
+    },
+    {
+      "file": "apps/api/test/api-tokens.integration.spec.ts",
+      "source": "snapshots/apps/api/test/api-tokens.integration.spec.ts",
+      "needs": "api-tokens"
     },
     {
       "file": "e2e/tests/api/api-tokens.spec.ts",

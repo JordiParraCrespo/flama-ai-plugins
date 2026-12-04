@@ -1,0 +1,5 @@
+  // flama:begin feature-flags
+  '/v1/feature-flags/admin/:key': "a flag's key, from the catalog declared in code",
+  '/v1/feature-flags/admin/:key/evaluate': "a flag's key, from the catalog declared in code",
+  '/v1/feature-flags/segments/:key': "a segment's key, named by whoever defined it",
+  // flama:end feature-flags
