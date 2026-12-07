@@ -181,7 +181,6 @@ export function carriedWhole(feature, file, anchors) {
   return Boolean(feature.replaces?.includes(file)) || !anchors.every(Boolean);
 }
 
-/** The first `flama:plugins <slot>` anchor at or after a line of the pruned file. */
 /**
  * The anchor immediately beside the block closing on `endLine`, or null.
  *
@@ -210,6 +209,7 @@ export function anchorBeside(content, endLine) {
   return null;
 }
 
+/** The first `flama:plugins <slot>` anchor at or after a line of the pruned file. */
 export function anchorAt(afterContent, at) {
   const lines = afterContent.split('\n');
   for (let i = Math.max(0, at); i < lines.length; i += 1) {
