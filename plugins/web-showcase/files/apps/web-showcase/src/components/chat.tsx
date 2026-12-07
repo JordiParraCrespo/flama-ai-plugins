@@ -47,7 +47,7 @@ import {
 import { FileTextIcon, ImageIcon, SheetIcon, XIcon } from "lucide-react";
 import * as React from "react";
 
-/* ── Attachment ─────────────────────────────────────────────────────────── */
+// Attachment
 
 const FILES = [
   { icon: FileTextIcon, name: "q3-pipeline.pdf", meta: "PDF · 2.4 MB" },
@@ -78,7 +78,7 @@ export function Attachments() {
   );
 }
 
-/* ── Bubble ─────────────────────────────────────────────────────────────── */
+// Bubble
 
 export function Bubbles() {
   return (
@@ -100,7 +100,7 @@ export function Bubbles() {
   );
 }
 
-/* ── Message ────────────────────────────────────────────────────────────── */
+// Message
 
 export function Messages() {
   return (
@@ -134,7 +134,7 @@ export function Messages() {
   );
 }
 
-/* ── Message scroller ───────────────────────────────────────────────────── */
+// Message scroller
 
 const THREAD = [
   { role: "user", text: "How many leads came in last week?" },
@@ -183,7 +183,7 @@ export function Scroller() {
   );
 }
 
-/* ── Questionnaire ──────────────────────────────────────────────────────── */
+// Questionnaire
 
 export function QuestionnaireDemo() {
   return (

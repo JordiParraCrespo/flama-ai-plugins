@@ -1,7 +1,7 @@
 import { icons as LUCIDE } from "lucide-react";
 import { Swatch } from "@/components/page-shell";
 
-/* ── Colors ──────────────────────────────────────────────────────────────── */
+// Colors
 
 type Chip = { name: string; token: string; hex: string; ring?: boolean };
 
@@ -78,7 +78,7 @@ export function Colors() {
   );
 }
 
-/* ── Typography ──────────────────────────────────────────────────────────── */
+// Typography
 
 const TYPE_ROWS: [string, string, number, string][] = [
   ["24px · medium", "var(--text-24)", 500, "Pick up any agent run"],
@@ -116,7 +116,7 @@ export function Typography() {
   );
 }
 
-/* ── Radius ──────────────────────────────────────────────────────────────── */
+// Radius
 
 const RADII: [string, string, string][] = [
   ["8px", "--radius-nav", "Nav rows, chips"],
@@ -142,7 +142,7 @@ export function Radii() {
   );
 }
 
-/* ── Icons ───────────────────────────────────────────────────────────────── */
+// Icons
 
 /**
  * The Lucide names used across the product. A handful were renamed upstream

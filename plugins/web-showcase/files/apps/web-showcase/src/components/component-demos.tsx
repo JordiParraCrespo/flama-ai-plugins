@@ -85,7 +85,7 @@ import {
 import * as React from "react";
 import { CartesianGrid, Line, LineChart, XAxis } from "recharts";
 
-/* ── Forms ──────────────────────────────────────────────────────────────── */
+// Forms
 
 function DropdownDemo() {
   return (
@@ -112,7 +112,7 @@ function DropdownDemo() {
   );
 }
 
-/* ── Overlays ───────────────────────────────────────────────────────────── */
+// Overlays
 
 /**
  * Three sheet shapes: the plain one, the "install" pattern that leads with the
@@ -262,7 +262,7 @@ export function CommandPaletteDemo() {
   );
 }
 
-/* ── Data ───────────────────────────────────────────────────────────────── */
+// Data
 
 const CHART_DATA = [
   { month: "Jan", leads: 240, previous: 180 },
@@ -355,7 +355,7 @@ export function DataCells() {
   );
 }
 
-/* ── Patterns ───────────────────────────────────────────────────────────── */
+// Patterns
 
 export function SegmentedDemo() {
   return (
@@ -373,7 +373,7 @@ export function SegmentedDemo() {
   );
 }
 
-/* ── Navigation ─────────────────────────────────────────────────────────── */
+// Navigation
 
 const NAV = [
   { icon: LayoutDashboardIcon, label: "Dashboard", count: undefined },
@@ -416,7 +416,7 @@ export function NavItems() {
   );
 }
 
-/* ── Assistant ──────────────────────────────────────────────────────────── */
+// Assistant
 
 const MODELS = ["Fast", "Balanced", "Deep reasoning"];
 
@@ -450,7 +450,7 @@ export function ComposerDemo() {
   );
 }
 
-/* ── Tool call ──────────────────────────────────────────────────────────── */
+// Tool call
 
 export function ToolCallDemo() {
   return (
@@ -500,7 +500,7 @@ export function ToolCallDemo() {
   );
 }
 
-/* ── Approval ───────────────────────────────────────────────────────────── */
+// Approval
 
 export function ApprovalDemo() {
   const [status, setStatus] = React.useState<ApprovalStatus>("pending");
