@@ -1,6 +1,6 @@
 /**
  * A ZIP writer for the store package: deflate, CRC-32 and the three record
- * types of the format (APPNOTE.TXT §4.3), over Node's own `zlib`.
+ * types of the format (PKWARE APPNOTE.TXT, section 4.3), over Node's own `zlib`.
  *
  * The archive is reproducible. Entries are sorted, every timestamp is the
  * format's epoch (1980-01-01 00:00) and no host metadata is recorded, so the

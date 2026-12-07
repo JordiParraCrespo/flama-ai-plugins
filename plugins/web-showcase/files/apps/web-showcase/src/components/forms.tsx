@@ -75,7 +75,7 @@ function Field({
   );
 }
 
-/* ── Text field ─────────────────────────────────────────────────────────── */
+// Text field
 
 export function TextFields() {
   return (
@@ -99,7 +99,7 @@ export function TextFields() {
   );
 }
 
-/* ── Select ─────────────────────────────────────────────────────────────── */
+// Select
 
 function LabelledSelect({
   label,
@@ -145,7 +145,7 @@ export function Selects() {
   );
 }
 
-/* ── Select menu ────────────────────────────────────────────────────────── */
+// Select menu
 
 export function SelectMenus() {
   const [domain, setDomain] = React.useState("All domains");
@@ -197,7 +197,7 @@ function Swatch({
   );
 }
 
-/* ── Autocomplete ───────────────────────────────────────────────────────── */
+// Autocomplete
 
 const DOMAINS = ["flama.dev", "app.flama.dev", "blog.flama.dev"];
 const SLUGS = [
@@ -299,7 +299,7 @@ export function Autocompletes() {
   );
 }
 
-/* ── Combobox ───────────────────────────────────────────────────────────── */
+// Combobox
 
 const TEAMMATES: ComboboxOption[] = [
   { value: "lucia", label: "Lucía Ferrer", meta: "lucia@flama.dev" },
@@ -358,7 +358,7 @@ export function Comboboxes() {
   );
 }
 
-/* ── Dropdown menu ──────────────────────────────────────────────────────── */
+// Dropdown menu
 
 const ACTIONS = [
   { icon: PencilIcon, label: "Rename" },
@@ -399,7 +399,7 @@ export function ActionsDropdown() {
   );
 }
 
-/* ── Checkbox & radio ───────────────────────────────────────────────────── */
+// Checkbox & radio
 
 export function Choices() {
   return (
@@ -440,7 +440,7 @@ export function Choices() {
   );
 }
 
-/* ── Filter menus ───────────────────────────────────────────────────────── */
+// Filter menus
 
 /* Deployment-status colours, which are the platform's own vocabulary rather
    than the brand's four status tokens — hence the literal values. */

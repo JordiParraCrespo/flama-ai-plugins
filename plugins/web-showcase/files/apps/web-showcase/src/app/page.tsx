@@ -159,8 +159,6 @@ const APPS = [
   "x",
 ];
 
-/* ────────────────────────────────────────────────────────────────────────── */
-
 export default function DesignSystemPage() {
   return (
     <PageShell>
@@ -177,7 +175,7 @@ export default function DesignSystemPage() {
         <Tag size="sm">SF Pro · 4 sizes</Tag>
       </div>
 
-      {/* ── Foundations ───────────────────────────────────────────────── */}
+      {/* Foundations */}
 
       <Spec
         id="colors"
@@ -216,7 +214,7 @@ export default function DesignSystemPage() {
         <Icons />
       </Spec>
 
-      {/* ── Core ──────────────────────────────────────────────────────── */}
+      {/* Core */}
 
       <Spec
         id="buttons"
@@ -412,7 +410,7 @@ export default function DesignSystemPage() {
         </Swatch>
       </Spec>
 
-      {/* ── Forms ─────────────────────────────────────────────────────── */}
+      {/* Forms */}
 
       <Spec
         id="textfield"
@@ -508,7 +506,7 @@ export default function DesignSystemPage() {
         <Choices />
       </Spec>
 
-      {/* ── Overlays ──────────────────────────────────────────────────── */}
+      {/* Overlays */}
 
       <Spec
         id="dialog"
@@ -538,7 +536,7 @@ export default function DesignSystemPage() {
         <CommandPaletteDemo />
       </Spec>
 
-      {/* ── Data ──────────────────────────────────────────────────────── */}
+      {/* Data */}
 
       <Spec
         id="status"
@@ -772,7 +770,7 @@ export default function DesignSystemPage() {
         </Swatch>
       </Spec>
 
-      {/* ── Patterns ──────────────────────────────────────────────────── */}
+      {/* Patterns */}
 
       <Spec
         id="tabs"
@@ -841,7 +839,7 @@ export default function DesignSystemPage() {
         <StepperDemo />
       </Spec>
 
-      {/* ── Product ───────────────────────────────────────────────────── */}
+      {/* Product */}
 
       <Spec
         id="agent"
@@ -920,7 +918,7 @@ export default function DesignSystemPage() {
         </Card>
       </Spec>
 
-      {/* ── Mail ──────────────────────────────────────────────────────── */}
+      {/* Mail */}
 
       <Spec
         id="mailrail"
@@ -982,7 +980,7 @@ export default function DesignSystemPage() {
         <ReplyBoxDemo />
       </Spec>
 
-      {/* ── Navigation ────────────────────────────────────────────────── */}
+      {/* Navigation */}
 
       <Spec
         id="nav"
@@ -1011,7 +1009,7 @@ export default function DesignSystemPage() {
         <SectionLabels />
       </Spec>
 
-      {/* ── Assistant ─────────────────────────────────────────────────── */}
+      {/* Assistant */}
 
       <Spec
         id="askai"
@@ -1126,7 +1124,7 @@ export default function DesignSystemPage() {
         <ApprovalDemo />
       </Spec>
 
-      {/* ── Chat ──────────────────────────────────────────────────────── */}
+      {/* Chat */}
 
       <Spec
         id="attachment"
@@ -1178,7 +1176,7 @@ export default function DesignSystemPage() {
         <QuestionnaireDemo />
       </Spec>
 
-      {/* ── Utility ───────────────────────────────────────────────────── */}
+      {/* Utility */}
 
       <Spec
         id="alert"

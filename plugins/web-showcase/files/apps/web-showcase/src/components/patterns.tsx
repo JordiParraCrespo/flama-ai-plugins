@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 
-/* ── Tabs ───────────────────────────────────────────────────────────────── */
+// Tabs
 
 const TABS = [
   { value: "members", label: "Members", count: "5" },
@@ -58,7 +58,7 @@ export function UnderlineTabs() {
   );
 }
 
-/* ── Segmented control ──────────────────────────────────────────────────── */
+// Segmented control
 
 /** A 2–3 option switch on the sunken track; the active option takes the dark pill. */
 export function Segmented() {
@@ -87,7 +87,7 @@ export function Segmented() {
   );
 }
 
-/* ── Stage stepper ──────────────────────────────────────────────────────── */
+// Stage stepper
 
 const STAGES = [
   { value: "New", label: "New" },
@@ -106,7 +106,7 @@ export function StepperDemo() {
   );
 }
 
-/* ── Navigation ─────────────────────────────────────────────────────────── */
+// Navigation
 
 /**
  * A sidebar row outside the `Sidebar` shell — the same 8×10 padding, 14px icon
