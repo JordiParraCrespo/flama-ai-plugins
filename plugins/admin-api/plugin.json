@@ -14,7 +14,11 @@
       "apps/api/src/admin",
       "packages/shared/src/schemas/admin.schema.ts"
     ],
-    "slots": {},
+    "slots": {
+      "scripts/check-api-structure.mjs": [
+        "list-route-debt"
+      ]
+    },
     "json": [
       {
         "file": "packages/shared/package.json",
@@ -163,6 +167,11 @@
       "anchor": "integration-errors",
       "source": "blocks/apps_docs_docs_errors_md.txt",
       "needs": "docs"
+    },
+    {
+      "file": "scripts/check-api-structure.mjs",
+      "anchor": "list-route-debt",
+      "source": "blocks/scripts_check-api-structure_mjs.txt"
     }
   ],
   "snapshots": [

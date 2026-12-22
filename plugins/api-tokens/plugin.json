@@ -30,7 +30,11 @@
       "packages/frontend/consumer/src/react/api-tokens.queries.ts",
       "packages/shared/src/schemas/api-token.schema.ts"
     ],
-    "slots": {},
+    "slots": {
+      "scripts/check-api-structure.mjs": [
+        "list-route-debt"
+      ]
+    },
     "keeps": {
       "apps/api/src/migrations": "the schema history is one line: later migrations build on the token table, so a project without API tokens keeps it, empty"
     },
@@ -158,6 +162,13 @@
     "packages/frontend/consumer/src/modules/api-tokens": "packages/frontend/consumer",
     "packages/frontend/consumer/src/react/api-tokens.queries.ts": "packages/frontend/consumer"
   },
+  "blocks": [
+    {
+      "file": "scripts/check-api-structure.mjs",
+      "anchor": "list-route-debt",
+      "source": "blocks/scripts_check-api-structure_mjs.txt"
+    }
+  ],
   "snapshots": [
     {
       "file": "apps/api/src/app.module.ts",

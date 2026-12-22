@@ -139,6 +139,33 @@
         ]
       },
       {
+        "path": "scripts/list-reads.mjs",
+        "identifiers": [],
+        "neededBy": [
+          "web",
+          "mobile",
+          "extension"
+        ]
+      },
+      {
+        "path": "scripts/list-reads.test.mjs",
+        "identifiers": [],
+        "neededBy": [
+          "web",
+          "mobile",
+          "extension"
+        ]
+      },
+      {
+        "path": "scripts/list-read-debt.mjs",
+        "identifiers": [],
+        "neededBy": [
+          "web",
+          "mobile",
+          "extension"
+        ]
+      },
+      {
         "path": "scripts/check-react-compiler.mjs",
         "identifiers": [
           "check-react-compiler",
