@@ -1,0 +1,7 @@
+  // flama:begin feature-flags
+  {
+    path: 'apps/api/src/feature-flags/queries/find-flag-segments/find-flag-segments.http.controller.ts',
+    kind: 'list-route-unbounded',
+    reason: 'operators create segments with no cap',
+  },
+  // flama:end feature-flags

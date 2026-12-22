@@ -1,0 +1,8 @@
+  // flama:begin admin-web
+  {
+    path: 'apps/admin-web/src/features/admin-users/dialogs/assign-roles.tsx',
+    kind: 'fixed-limit',
+    reason:
+      'the dialog offers one page of a hundred roles with no search, so a role past it cannot be assigned here',
+  },
+  // flama:end admin-web

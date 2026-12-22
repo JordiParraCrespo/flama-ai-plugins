@@ -72,6 +72,9 @@
         "permission-groups",
         "scope-resources"
       ],
+      "scripts/check-api-structure.mjs": [
+        "list-route-debt"
+      ],
       "scripts/check-frontend-structure.mjs": [
         "app-config-files"
       ]
@@ -385,6 +388,11 @@
       "file": "packages/shared/src/scopes/catalog.ts",
       "anchor": "permission-groups",
       "source": "blocks/packages_shared_src_scopes_catalog_ts_1.txt"
+    },
+    {
+      "file": "scripts/check-api-structure.mjs",
+      "anchor": "list-route-debt",
+      "source": "blocks/scripts_check-api-structure_mjs.txt"
     },
     {
       "file": "scripts/check-frontend-structure.mjs",

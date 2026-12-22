@@ -1,0 +1,17 @@
+  // flama:begin admin-mobile
+  {
+    path: 'apps/admin-mobile/features/admin-users/screens/users.tsx',
+    kind: 'fixed-limit',
+    reason: 'the screen lists the newest hundred users, with no search or next page',
+  },
+  {
+    path: 'apps/admin-mobile/features/admin-users/screens/users.tsx',
+    kind: 'fixed-limit',
+    reason: 'the roles offered to a user are one page of a hundred, with no search',
+  },
+  {
+    path: 'apps/admin-mobile/features/roles/screens/roles.tsx',
+    kind: 'fixed-limit',
+    reason: 'the screen lists one page of a hundred roles, with no next page',
+  },
+  // flama:end admin-mobile

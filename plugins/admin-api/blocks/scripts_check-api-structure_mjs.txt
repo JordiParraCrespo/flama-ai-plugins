@@ -1,0 +1,7 @@
+  // flama:begin admin-api
+  {
+    path: 'apps/api/src/admin/queries/list-user-sessions/list-user-sessions.http.controller.ts',
+    kind: 'list-route-unbounded',
+    reason: 'every sign-in adds a row, expired ones are listed too, and only a hundred are read',
+  },
+  // flama:end admin-api

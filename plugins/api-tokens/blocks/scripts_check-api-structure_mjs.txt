@@ -1,0 +1,8 @@
+  // flama:begin api-tokens
+  {
+    path: 'apps/api/src/api-tokens/queries/find-api-tokens/find-api-tokens.http.controller.ts',
+    kind: 'list-route-unbounded',
+    reason:
+      'active tokens are capped at 50 on write, but revoked and expired ones stay in the table and are listed too',
+  },
+  // flama:end api-tokens

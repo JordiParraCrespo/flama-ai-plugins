@@ -107,6 +107,36 @@
         ]
       },
       {
+        "path": "scripts/list-reads.mjs",
+        "identifiers": [],
+        "neededBy": [
+          "web",
+          "mobile",
+          "admin-web",
+          "admin-mobile"
+        ]
+      },
+      {
+        "path": "scripts/list-reads.test.mjs",
+        "identifiers": [],
+        "neededBy": [
+          "web",
+          "mobile",
+          "admin-web",
+          "admin-mobile"
+        ]
+      },
+      {
+        "path": "scripts/list-read-debt.mjs",
+        "identifiers": [],
+        "neededBy": [
+          "web",
+          "mobile",
+          "admin-web",
+          "admin-mobile"
+        ]
+      },
+      {
         "path": "scripts/scaffold-feature.mjs",
         "identifiers": [
           "scaffold-feature.mjs"
@@ -221,6 +251,12 @@
       "anchor": "admin-mobile",
       "source": "blocks/scripts_check-frontend-structure_mjs.txt",
       "needs": "scripts/check-frontend-structure.mjs"
+    },
+    {
+      "file": "scripts/list-read-debt.mjs",
+      "anchor": "list-read-debt",
+      "source": "blocks/scripts_list-read-debt_mjs.txt",
+      "needs": "scripts/list-read-debt.mjs"
     },
     {
       "file": "scripts/scaffold-feature.mjs",
