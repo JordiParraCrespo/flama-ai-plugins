@@ -9,7 +9,8 @@ import (
 )
 
 // conn is one client. The read loop runs on the handler's goroutine; a
-// dedicated writer goroutine owns every write so frames never interleave.
+// dedicated writer goroutine sends the queued frames, so they keep their order,
+// and another pings beside it.
 type conn struct {
 	ws     *websocket.Conn
 	hub    *Hub
@@ -42,11 +43,8 @@ func (c *conn) enqueue(frame []byte) {
 	}
 }
 
-// writeLoop drains the send queue and keeps the connection alive with
-// pings until the connection is done.
+// writeLoop drains the send queue until the connection is done.
 func (c *conn) writeLoop(ctx context.Context) {
-	ticker := time.NewTicker(c.hub.opts.PingInterval)
-	defer ticker.Stop()
 	for {
 		select {
 		case <-c.done:
@@ -61,8 +59,26 @@ func (c *conn) writeLoop(ctx context.Context) {
 				c.close(websocket.StatusAbnormalClosure, "write failed")
 				return
 			}
+		}
+	}
+}
+
+// pingLoop keeps the connection alive and closes it once a peer stops
+// answering. A ping waits for its pong, so it runs beside writeLoop: queued
+// frames would otherwise wait with it, and a full queue drops the client.
+func (c *conn) pingLoop(ctx context.Context) {
+	ticker := time.NewTicker(c.hub.opts.PingInterval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-c.done:
+			return
+		case <-ctx.Done():
+			return
 		case <-ticker.C:
-			pctx, cancel := context.WithTimeout(ctx, c.hub.opts.WriteTimeout)
+			// Twice: the frame being written may take a whole WriteTimeout
+			// before the ping can go out.
+			pctx, cancel := context.WithTimeout(ctx, 2*c.hub.opts.WriteTimeout)
 			err := c.ws.Ping(pctx)
 			cancel()
 			if err != nil {

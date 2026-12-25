@@ -26,7 +26,8 @@ to the API.
   upgrades a request, refuses an unauthenticated one as a problem document,
   and runs the subscribe/unsubscribe loop for the connection.
 
-`conn.go` — one connection's write pump and close semantics; not exported.
+`conn.go` — one connection's write pump, the pings beside it and close
+semantics; not exported.
 
 ## How to use it
 
