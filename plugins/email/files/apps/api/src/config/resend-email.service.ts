@@ -35,14 +35,18 @@ export class ResendEmailService extends EmailService {
   private async send(options: CreateEmailOptions): Promise<void> {
     const { data, error } = await this.resend.emails.send(options);
 
+    // Neither line names the recipient or the subject, and the refusal is
+    // logged by its code: Resend's own words quote the address they refuse.
     if (error) {
-      this.logger.error(
-        `Failed to send "${options.subject}" email to ${options.to}: ${error.message}`,
-      );
+      this.logger.error({
+        message: 'Resend failed to send an email',
+        code: error.name,
+        status: error.statusCode,
+      });
       throw new Error(`Resend failed to send email: ${error.message}`);
     }
 
-    this.logger.debug(`Sent "${options.subject}" email to ${options.to} (id: ${data?.id})`);
+    this.logger.debug({ message: 'Resend sent an email', emailId: data?.id });
   }
 
   private get from(): string {
