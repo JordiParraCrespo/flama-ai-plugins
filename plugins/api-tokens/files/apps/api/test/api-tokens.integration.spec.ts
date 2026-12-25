@@ -561,6 +561,76 @@ describe('API tokens & scopes (integration)', () => {
       expect(rows[0].processedAt).not.toBeNull();
     });
 
+    describe('beside another write to the token', () => {
+      /** Revokes `id` with `write` landing between the command's read of the token and its own write. */
+      async function revokeWith(id: string, write: () => Promise<unknown>) {
+        const { ApiTokenRepository } = await import(
+          '../src/api-tokens/database/api-token.repository'
+        );
+        const { API_TOKEN_REPOSITORY } = await import('../src/api-tokens/api-tokens.di-tokens');
+        const { RevokeApiTokenCommand } = await import(
+          '../src/api-tokens/commands/revoke-api-token/revoke-api-token.command'
+        );
+        const { RevokeApiTokenCommandHandler } = await import(
+          '../src/api-tokens/commands/revoke-api-token/revoke-api-token.command-handler'
+        );
+        const repository: InstanceType<typeof ApiTokenRepository> = app.get(API_TOKEN_REPOSITORY, {
+          strict: false,
+        });
+        const interleaved: typeof repository = Object.create(repository, {
+          findOneById: {
+            value: async (tokenId: string) => {
+              const found = await repository.findOneById(tokenId);
+              await write();
+              return found;
+            },
+          },
+        });
+        await new RevokeApiTokenCommandHandler(interleaved).execute(
+          new RevokeApiTokenCommand({ userId: user.id, tokenId: id }),
+        );
+      }
+
+      const row = async (id: string): Promise<{ revokedAt: Date; lastUsedAt: Date | null }> =>
+        (
+          await dataSource.query(
+            'SELECT "revokedAt", "lastUsedAt" FROM "api_token" WHERE id = $1',
+            [id],
+          )
+        )[0];
+
+      it('keeps a use recorded while the token was being revoked', async () => {
+        const { id } = await mintToken({ name: 'used-meanwhile', scopes: ['users:read'] });
+        const usedAt = new Date('2026-01-02T03:04:05.000Z');
+
+        await revokeWith(id, () =>
+          dataSource.query('UPDATE "api_token" SET "lastUsedAt" = $2 WHERE id = $1', [id, usedAt]),
+        );
+
+        expect(await row(id)).toEqual({ revokedAt: expect.any(Date), lastUsedAt: usedAt });
+      });
+
+      it('is revoked once, at its first time, when two requests revoke it', async () => {
+        const { id } = await mintToken({ name: 'revoked-twice', scopes: ['users:read'] });
+        let first: Date | undefined;
+
+        await revokeWith(id, async () => {
+          const path = `/api/v1/tokens/${id}`;
+          await call(path, { method: 'DELETE', token: user.sessionToken });
+          first = (await row(id)).revokedAt;
+        });
+
+        expect(first).toBeInstanceOf(Date);
+        expect((await row(id)).revokedAt).toEqual(first);
+        const events = await dataSource.query(
+          `SELECT 1 FROM "outbox_message"
+            WHERE "eventName" = 'ApiTokenRevokedDomainEvent' AND "aggregateId" = $1`,
+          [id],
+        );
+        expect(events).toHaveLength(1);
+      });
+    });
+
     it('refuses an expired token', async () => {
       const created = await mintToken({
         name: 'short-lived',
