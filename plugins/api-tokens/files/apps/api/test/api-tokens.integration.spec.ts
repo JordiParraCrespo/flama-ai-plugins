@@ -782,7 +782,7 @@ describe('API tokens & scopes (integration)', () => {
       );
       await app
         .get(MembershipAccessPolicy, { strict: false })
-        .revoke({ userId: user.id, organizationId });
+        .revoke({ userId: user.id, organizationId, role: 'member' });
 
       const meanwhile = await call('/api/v1/me/credential', { token: pinned.token });
       expect(meanwhile.status).toBe(401);
