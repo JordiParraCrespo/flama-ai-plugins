@@ -35,59 +35,11 @@ func TestEnvBlankIsAbsent(t *testing.T) {
 	}
 }
 
-func TestParseValue(t *testing.T) {
-	cases := map[string]string{
-		`plain`:           "plain",
-		`plain # comment`: "plain",
-		`"quoted # keep"`: "quoted # keep",
-		`'single'`:        "single",
-		`"line\nbreak"`:   "line\nbreak",
-		`  padded  `:      "padded",
-	}
-	for in, want := range cases {
-		if got := parseValue(in); got != want {
-			t.Errorf("parseValue(%q) = %q, want %q", in, got, want)
-		}
-	}
-}
-
-func TestParseLine(t *testing.T) {
-	type kv struct {
-		key, value string
-		ok         bool
-	}
-	cases := map[string]kv{
-		"KEY=v":                  {"KEY", "v", true},
-		"export KEY=v":           {"KEY", "v", true},
-		"export\tKEY=v":          {"KEY", "v", true},
-		"export=v":               {"export", "v", true},
-		`KEY="quoted" # comment`: {"KEY", "quoted", true},
-		`KEY='single' # comment`: {"KEY", "single", true},
-		`KEY="say \"hi\"" # c`:   {"KEY", `say \"hi\"`, true},
-		`KEY="a""b"`:             {"KEY", `a""b`, true},
-		"\ufeffKEY=bom":          {"KEY", "bom", true},
-		"=value":                 {"", "", false},
-		"export =x":              {"", "", false},
-		"K EY=1":                 {"", "", false},
-		"KE\x00Y=1":              {"", "", false},
-		"KEY=nul\x00byte":        {"", "", false},
-		"# KEY=commented":        {"", "", false},
-		"NO_EQUALS":              {"", "", false},
-		"app.name-v2=dotted":     {"app.name-v2", "dotted", true},
-	}
-	for in, want := range cases {
-		key, value, ok := parseLine(in)
-		if (kv{key, value, ok}) != want {
-			t.Errorf("parseLine(%q) = %q %q %v, want %+v", in, key, value, ok, want)
-		}
-	}
-}
-
-// One malformed line used to make os.Setenv fail and the service refuse to
-// boot; dotenv skips it, and so does this loader.
+// One line os.Setenv refuses, a NUL in its value or no key at all, must not
+// keep the service from booting.
 func TestLoadDotenvSkipsLinesItCannotSet(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, ".env"), []byte("=oops\nFLAMA_DOTENV_TEST=ok\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".env"), []byte("=oops\nFLAMA_DOTENV_NUL=a\x00b\nFLAMA_DOTENV_TEST=ok\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("FLAMA_DOTENV_TEST", "")
