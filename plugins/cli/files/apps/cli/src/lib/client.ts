@@ -74,6 +74,7 @@ export class ApiClient {
     const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
 
     let response: Response;
+    let text: string;
     try {
       response = await this.fetchImpl(url.toString(), {
         method,
@@ -86,6 +87,8 @@ export class ApiClient {
         body: options.body === undefined ? undefined : JSON.stringify(options.body),
         signal: controller.signal,
       });
+      // Read under the same deadline: an answer can stall or drop after its headers.
+      text = await response.text();
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       const timedOut = error instanceof Error && error.name === 'AbortError';
@@ -102,7 +105,6 @@ export class ApiClient {
 
     if (response.status === 204) return undefined as T;
 
-    const text = await response.text();
     const payload = text ? safeParse(text) : undefined;
 
     if (!response.ok) throw toCliError(response.status, payload, method, path);
