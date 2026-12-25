@@ -175,7 +175,7 @@ export class AdminAuthGateway implements AdminAuthPort {
 
     const result = await invokeAdminApi(() =>
       auth.api.revokeUserSession({
-        body: { sessionToken: String(match.token) },
+        body: { sessionToken: this.mapper.toSessionToken(match) },
         headers: authHeaders,
       }),
     );

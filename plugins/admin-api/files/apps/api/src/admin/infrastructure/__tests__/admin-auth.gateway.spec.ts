@@ -208,6 +208,17 @@ describe('AdminAuthGateway', () => {
     expect(api.revokeUserSession).not.toHaveBeenCalled();
   });
 
+  // Better Auth answers success for any token, so a missing one sent as the
+  // text "undefined" would report a live session as ended.
+  it('refuses to revoke a session listed without its token', async () => {
+    api.listUserSessions.mockResolvedValue({ sessions: [{ id: 's1', userId: 'u1' }] });
+
+    await expect(service.revokeSession(headers, 'u1', 's1')).rejects.toMatchObject({
+      code: 'ADMIN_008',
+    });
+    expect(api.revokeUserSession).not.toHaveBeenCalled();
+  });
+
   it('revokes all sessions', async () => {
     api.revokeUserSessions.mockResolvedValue({ status: true });
     const result = await service.revokeSessions(headers, 'u1');
