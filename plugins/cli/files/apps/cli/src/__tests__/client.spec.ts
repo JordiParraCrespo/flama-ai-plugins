@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { createServer, type RequestListener, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '../lib/client';
 import { type CliError, ExitCode } from '../lib/errors';
 
@@ -171,5 +173,46 @@ describe('error translation', () => {
       .catch((e) => e)) as CliError;
 
     expect(error.message).toContain('<html>502</html>');
+  });
+});
+
+describe('an answer cut off after its headers', () => {
+  let server: Server;
+
+  const clientOver = async (listener: RequestListener) => {
+    server = createServer(listener);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as AddressInfo;
+    return new ApiClient({ apiUrl: `http://127.0.0.1:${port}`, timeoutMs: 200 });
+  };
+
+  afterEach(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+
+  // Breaks when the deadline is cleared at the headers: the command then hangs
+  // for as long as the stalled body does.
+  it('is a timeout when the body stalls', async () => {
+    const client = await clientOver((_request, response) => {
+      response.write('{"data":');
+    });
+
+    await expect(client.get('/users')).rejects.toMatchObject({
+      exitCode: ExitCode.UNREACHABLE,
+      message: 'GET /users timed out',
+    });
+  });
+
+  it('is unreachable, not an unexplained failure, when the connection drops', async () => {
+    const client = await clientOver((_request, response) => {
+      response.write('{"data":');
+      setTimeout(() => response.destroy(), 5);
+    });
+
+    await expect(client.get('/users')).rejects.toMatchObject({
+      exitCode: ExitCode.UNREACHABLE,
+      message: expect.stringContaining('Could not reach'),
+    });
   });
 });

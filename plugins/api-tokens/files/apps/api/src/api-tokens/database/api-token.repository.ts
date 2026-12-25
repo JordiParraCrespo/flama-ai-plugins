@@ -7,7 +7,7 @@ import {
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { None, type Option, Some } from 'oxide.ts';
-import { DataSource, IsNull, MoreThan, type Repository } from 'typeorm';
+import { DataSource, In, IsNull, MoreThan, type Repository } from 'typeorm';
 import { inTransaction } from '../../database/transaction-context';
 import { ApiTokenMapper } from '../api-tokens.mapper';
 import type { ApiTokenEntity } from '../domain/api-token.entity';
@@ -39,13 +39,6 @@ export class ApiTokenRepository implements ApiTokenRepositoryPort {
       // represent the jsonb array columns.
       return repository.insert(records as Parameters<typeof repository.insert>[0]);
     });
-  }
-
-  async save(entity: ApiTokenEntity): Promise<ApiTokenEntity> {
-    const record = await this.outbox.writeWithEvents([entity], (manager) =>
-      manager.getRepository(ApiTokenOrmEntity).save(this.mapper.toPersistence(entity)),
-    );
-    return this.mapper.toDomain(record);
   }
 
   async findOneById(id: string): Promise<Option<ApiTokenEntity>> {
@@ -99,29 +92,52 @@ export class ApiTokenRepository implements ApiTokenRepositoryPort {
     await this.repository.update({ id: id as AggregateID }, { lastUsedAt: at });
   }
 
+  async revoke(id: string, now: Date): Promise<boolean> {
+    const revoked = await this.revokeLocked(
+      (tokens) =>
+        tokens.find({ where: { id, revokedAt: IsNull() }, lock: { mode: 'pessimistic_write' } }),
+      now,
+    );
+    return revoked.length > 0;
+  }
+
   /**
-   * One transaction for every token and its event. The rows are locked as they
-   * are read, so a redelivery running beside the first waits and then finds
-   * them revoked, rather than both raising events. `@>` on the jsonb pin, after
-   * the `userId` index has narrowed the rows to one owner's.
+   * `@>` on the jsonb pin, after the `userId` index has narrowed the rows to
+   * one owner's.
    */
   async revokePinnedTo(userId: string, organizationId: string, now: Date): Promise<string[]> {
+    const revoked = await this.revokeLocked(
+      (tokens) =>
+        tokens
+          .createQueryBuilder('token')
+          .setLock('pessimistic_write')
+          .where('token.userId = :userId', { userId })
+          .andWhere('token.revokedAt IS NULL')
+          .andWhere('token.organizationIds @> :pin::jsonb', {
+            pin: JSON.stringify([organizationId]),
+          })
+          .getMany(),
+      now,
+    );
+    return revoked.map((token) => token.id);
+  }
+
+  /**
+   * One transaction for every token `lock` reads and its event. The rows are
+   * locked as they are read, so a revoke running beside this one waits, then
+   * finds them revoked and writes neither a second time nor a second event.
+   * Only `revokedAt` is written: a use stamped meanwhile stays.
+   */
+  private async revokeLocked(
+    lock: (tokens: Repository<ApiTokenOrmEntity>) => Promise<ApiTokenOrmEntity[]>,
+    now: Date,
+  ): Promise<ApiTokenEntity[]> {
     const revoked = await inTransaction(this.dataSource, async (manager) => {
       const repository = manager.getRepository(ApiTokenOrmEntity);
-      const records = await repository
-        .createQueryBuilder('token')
-        .setLock('pessimistic_write')
-        .where('token.userId = :userId', { userId })
-        .andWhere('token.revokedAt IS NULL')
-        .andWhere('token.organizationIds @> :pin::jsonb', {
-          pin: JSON.stringify([organizationId]),
-        })
-        .getMany();
-      const tokens = records.map((record) => this.mapper.toDomain(record));
-      for (const token of tokens) {
-        token.revoke(now);
-        await repository.save(this.mapper.toPersistence(token));
-      }
+      const tokens = (await lock(repository)).map((record) => this.mapper.toDomain(record));
+      if (tokens.length === 0) return tokens;
+      for (const token of tokens) token.revoke(now);
+      await repository.update({ id: In(tokens.map((token) => token.id)) }, { revokedAt: now });
       await this.outbox.stageEvents(
         manager,
         tokens.flatMap((token) => token.domainEvents),
@@ -131,7 +147,7 @@ export class ApiTokenRepository implements ApiTokenRepositoryPort {
     if (revoked.length === 0) return [];
     for (const token of revoked) token.clearEvents();
     await this.outbox.wake();
-    return revoked.map((token) => token.id);
+    return revoked;
   }
 
   async findAll(): Promise<ApiTokenEntity[]> {
@@ -151,15 +167,6 @@ export class ApiTokenRepository implements ApiTokenRepositoryPort {
       page: params.page,
       data: records.map((record) => this.mapper.toDomain(record)),
     });
-  }
-
-  async delete(entity: ApiTokenEntity): Promise<boolean> {
-    const result = await this.outbox.writeWithEvents([entity], (manager) =>
-      manager.getRepository(ApiTokenOrmEntity).delete({
-        id: entity.id as AggregateID,
-      }),
-    );
-    return result.affected ? result.affected > 0 : false;
   }
 
   transaction<T>(handler: () => Promise<T>): Promise<T> {

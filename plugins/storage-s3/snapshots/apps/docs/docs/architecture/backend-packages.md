@@ -18,7 +18,7 @@ Cross-cutting concerns shared across all NestJS apps.
 | `RequestContextMiddleware`                  | Opens the request's correlation ID (`RequestContextService`) before guards run, echoed as `x-correlation-id` |
 | `RequestContextService`                     | Static wrapper — `run()`, `getCorrelationId()`, `setCorrelationId()`                                                 |
 | `Mapper<Entity, ServiceModel, ResponseDto>` | 3-layer mapper interface with `toRepository`, `toService`, `toController`                                            |
-| `SanitizePipe`                              | Recursively strips HTML tags from all string inputs                                                                  |
+| `SanitizePipe`                              | Drops the characters Postgres refuses (NUL, lone surrogates); text is otherwise kept as typed, markup included |
 | `ZodValidationPipe`                         | Validates input against Zod schemas (reads `zodSchema` static property)                                              |
 | `PaginatedRequest`                          | Zod schema for `page` (int >= 1) and `limit` (int 1-100)                                                             |
 

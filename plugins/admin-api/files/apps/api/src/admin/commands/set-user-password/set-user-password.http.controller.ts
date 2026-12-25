@@ -30,7 +30,7 @@ export class SetUserPasswordHttpController {
   @Version('1')
   @RequireScopes('admin:write')
   @CheckPolicies({ action: 'manage', subject: 'User' })
-  @ApiOperation({ summary: "Set a user's password" })
+  @ApiOperation({ summary: "Set a user's password and end their sessions" })
   @ApiResponse({ status: 200, type: AdminSuccessResponseDto })
   setUserPassword(
     @Req() request: Request,

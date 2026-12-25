@@ -56,6 +56,7 @@ func Handler(hub *Hub, problems *problem.Writer, logger *slog.Logger, authorize 
 		ctx, cancel := context.WithCancel(context.WithoutCancel(r.Context()))
 		defer cancel()
 		go c.writeLoop(ctx)
+		go c.pingLoop(ctx)
 
 		hello, _ := json.Marshal(map[string]any{"principal": p.ID, "scopes": p.Scopes.Strings()})
 		c.reply(Envelope{Type: TypeHello, Payload: hello})

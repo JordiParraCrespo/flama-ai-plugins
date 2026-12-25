@@ -62,11 +62,23 @@ describe('toResponse', () => {
     expect(result.banExpires?.toISOString()).toBe('2024-04-15T10:00:00.000Z');
   });
 
-  it('returns a defensive shape for a completely empty input', () => {
-    const result = mapper.toResponse({});
-    expect(result.id).toBe('undefined');
-    expect(result.email).toBe('undefined');
-    expect(result.role).toBeNull();
+  // Coerced, these were a 200 with the text "undefined" or a null date.
+  it.each([
+    ['id', undefined],
+    ['id', null],
+    ['email', undefined],
+    ['createdAt', undefined],
+    ['createdAt', 'yesterday'],
+    ['banExpires', 'never'],
+  ])('refuses a user whose %s is %s, naming only the field', (field, value) => {
+    const user = { id: 'u1', email: 'a@b.com', createdAt: '2024-01-01T00:00:00.000Z' };
+
+    expect(() => mapper.toResponse({ user: { ...user, [field]: value } })).toThrow(
+      expect.objectContaining({
+        code: 'ADMIN_008',
+        cause: new Error(`Better Auth answered no usable "${field}"`),
+      }),
+    );
   });
 });
 
@@ -153,6 +165,19 @@ describe('toSessionsResponse', () => {
     });
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe('s1');
+  });
+
+  it.each(['id', 'userId', 'expiresAt', 'createdAt'])('refuses a session without %s', (field) => {
+    const session = {
+      id: 's1',
+      userId: 'u1',
+      expiresAt: '2024-01-01T00:00:00.000Z',
+      createdAt: '2024-01-01T00:00:00.000Z',
+    };
+
+    expect(() => mapper.toSessionsResponse([{ ...session, [field]: undefined }])).toThrow(
+      expect.objectContaining({ code: 'ADMIN_008' }),
+    );
   });
 
   it('returns an empty array when there are no sessions', () => {

@@ -22,6 +22,7 @@
     ],
     "paths": [
       "apps/api/src/capabilities/__tests__/s3-storage.capability.spec.ts",
+      "apps/api/src/config/s3-storage.service.spec.ts",
       "apps/api/src/config/s3-storage.service.ts",
       "apps/api/src/config/s3.config.ts"
     ],
@@ -60,6 +61,7 @@
   },
   "files": {
     "apps/api/src/capabilities/__tests__/s3-storage.capability.spec.ts": "files/apps/api/src/capabilities/__tests__/s3-storage.capability.spec.ts",
+    "apps/api/src/config/s3-storage.service.spec.ts": "files/apps/api/src/config/s3-storage.service.spec.ts",
     "apps/api/src/config/s3-storage.service.ts": "files/apps/api/src/config/s3-storage.service.ts",
     "apps/api/src/config/s3.config.ts": "files/apps/api/src/config/s3.config.ts"
   },

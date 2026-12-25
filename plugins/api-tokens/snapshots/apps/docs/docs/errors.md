@@ -159,6 +159,7 @@ member (`ungrantableScopes`) as well as in `detail`.
 | `ROLE_004` <a id="role_004" /> | A system role that grants full access ("manage all") cannot have it removed | 403  |
 | `ROLE_005` <a id="role_005" /> | A role cannot be granted permissions its author does not hold               | 403  |
 | `ROLE_006` <a id="role_006" /> | A role belonging to another organization cannot be modified                 | 403  |
+| `ROLE_008` <a id="role_008" /> | A role is created inside an organization                                    | 400  |
 
 ## Authorization
 

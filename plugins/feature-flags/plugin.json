@@ -22,6 +22,7 @@
     "paths": [
       ".agents/rules/feature-flags.md",
       "apps/api/src/feature-flags",
+      "apps/api/test/feature-flags.integration.spec.ts",
       "apps/docs/docs/architecture/feature-flags.md",
       "apps/mobile/lib/feature-flags.ts",
       "apps/web/src/lib/feature-flags.ts",
@@ -280,6 +281,7 @@
   "files": {
     ".agents/rules/feature-flags.md": "files/.agents/rules/feature-flags.md",
     "apps/api/src/feature-flags": "files/apps/api/src/feature-flags",
+    "apps/api/test/feature-flags.integration.spec.ts": "files/apps/api/test/feature-flags.integration.spec.ts",
     "apps/mobile/lib/feature-flags.ts": "files/apps/mobile/lib/feature-flags.ts",
     "apps/web/src/lib/feature-flags.ts": "files/apps/web/src/lib/feature-flags.ts",
     "packages/frontend/api-client/src/data-access/api/openapi/services/FeatureFlagsApi.ts": "files/packages/frontend/api-client/src/data-access/api/openapi/services/FeatureFlagsApi.ts",

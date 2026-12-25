@@ -1,12 +1,13 @@
 package config
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 )
 
 // The root .env is edited by hand, copied between machines and pasted
-// into; parseLine is the only thing between it and the process
+// into; parseDotenv is the only thing between it and the process
 // environment.
 
 func dotenvSeeds(f *testing.F) {
@@ -16,45 +17,45 @@ func dotenvSeeds(f *testing.F) {
 		`KEY='single' # comment`, `KEY="line\nbreak"`, "KEY='", `KEY="`, "KEY=", "KEY= padded ",
 		"=value", " = ", "NO_EQUALS", "KEY==x", "export =x", "export KEY", "K EY=1",
 		"KEY=nul\x00byte", "KE\x00Y=1", "KEY=\"a\"\"b\"", "\ufeffKEY=bom",
+		"KEY=\"two\nlines\"\nNEXT=1", "KEY=`tick`", "KEY: yaml",
 	} {
 		f.Add(s)
 	}
 }
 
-// FuzzParseLine: whatever a line holds, what comes out is something the
+// validKey is the key grammar `dotenv` (and so `@flama/env`) accepts.
+var validKey = regexp.MustCompile(`^[\w.-]+$`)
+
+// FuzzParseDotenv: whatever a file holds, what comes out is something the
 // process can set. os.Setenv refuses an empty key, a key with `=` and any
 // NUL, and the loader would turn that refusal into a failed boot.
-func FuzzParseLine(f *testing.F) {
+func FuzzParseDotenv(f *testing.F) {
 	dotenvSeeds(f)
-	f.Fuzz(func(t *testing.T, line string) {
-		key, value, ok := parseLine(line)
-		if !ok {
-			return
-		}
-		if !validKey(key) {
-			t.Fatalf("%q yielded key %q", line, key)
-		}
-		if strings.ContainsRune(value, 0) {
-			t.Fatalf("%q yielded a value with NUL", line)
-		}
-		if key != strings.TrimSpace(key) {
-			t.Fatalf("%q yielded unpadded key %q", line, key)
+	f.Fuzz(func(t *testing.T, src string) {
+		for key, value := range parseDotenv(src) {
+			if !validKey.MatchString(key) {
+				t.Fatalf("%q yielded key %q", src, key)
+			}
+			if strings.ContainsRune(value, 0) {
+				t.Fatalf("%q yielded a value with NUL", src)
+			}
 		}
 	})
 }
 
 // FuzzQuotedValueRoundTrip writes a value the way someone would in .env —
 // quoted, optionally followed by a comment — and expects it back exactly.
-// Single quotes are literal, so any value without a quote or a line break
-// survives them.
+// Single quotes are literal, so any value without a quote survives them; one
+// that ends in a backslash escapes the closing quote, as it does for `dotenv`.
 func FuzzQuotedValueRoundTrip(f *testing.F) {
 	f.Add("value", "", false)
 	f.Add("with # hash", "trailing note", true)
 	f.Add("  spaced  ", "", true)
 	f.Add("", "empty", true)
 	f.Add(`back\slash "dq"`, "x", false)
+	f.Add("two\nlines", "x", false)
 	f.Fuzz(func(t *testing.T, value, comment string, export bool) {
-		if strings.ContainsAny(value, "'\r\n\x00") || strings.ContainsAny(comment, "\r\n\x00") {
+		if strings.ContainsAny(value, "'\r\x00") || strings.HasSuffix(value, `\`) || strings.ContainsAny(comment, "'\r\n\x00") {
 			return
 		}
 		line := "KEY='" + value + "'"
@@ -64,9 +65,8 @@ func FuzzQuotedValueRoundTrip(f *testing.F) {
 		if export {
 			line = "export " + line
 		}
-		key, got, ok := parseLine(line)
-		if !ok || key != "KEY" || got != value {
-			t.Fatalf("%q: got key %q value %q ok %v, want %q", line, key, got, ok, value)
+		if got, ok := parseDotenv(line)["KEY"]; !ok || got != value {
+			t.Fatalf("%q: got value %q ok %v, want %q", line, got, ok, value)
 		}
 	})
 }

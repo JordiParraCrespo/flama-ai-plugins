@@ -31,8 +31,8 @@ export class RevokeApiTokenCommandHandler
     // unprobeable.
     if (token.userId !== command.userId) throw new AppError(ApiTokenErrors.NOT_FOUND);
 
-    token.revoke();
-    await this.apiTokens.save(token);
+    // Already revoked, or by a request beside this one, is what was asked for.
+    await this.apiTokens.revoke(token.id, new Date());
 
     return token.id;
   }

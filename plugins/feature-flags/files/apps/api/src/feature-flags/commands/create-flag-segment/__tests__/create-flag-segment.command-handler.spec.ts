@@ -1,5 +1,6 @@
 import { None, Some } from 'oxide.ts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { FeatureFlagRepositoryPort } from '../../../database/feature-flag.repository.port';
 import type { FlagSegmentRepositoryPort } from '../../../database/flag-segment.repository.port';
 import { FeatureFlagErrors } from '../../../domain/feature-flags.errors';
 import { FlagSegmentEntity } from '../../../domain/flag-segment.entity';
@@ -8,6 +9,7 @@ import { CreateFlagSegmentCommandHandler } from '../create-flag-segment.command-
 
 describe('CreateFlagSegmentCommandHandler', () => {
   let segments: Pick<FlagSegmentRepositoryPort, 'findOneByKey' | 'insert'>;
+  let flags: Pick<FeatureFlagRepositoryPort, 'serialized'>;
   let handler: CreateFlagSegmentCommandHandler;
 
   const command = (conditions: CreateFlagSegmentCommand['conditions']) =>
@@ -18,7 +20,11 @@ describe('CreateFlagSegmentCommandHandler', () => {
       findOneByKey: vi.fn().mockResolvedValue(None),
       insert: vi.fn().mockResolvedValue(undefined),
     };
-    handler = new CreateFlagSegmentCommandHandler(segments as FlagSegmentRepositoryPort);
+    flags = { serialized: vi.fn((work) => work()) };
+    handler = new CreateFlagSegmentCommandHandler(
+      segments as FlagSegmentRepositoryPort,
+      flags as FeatureFlagRepositoryPort,
+    );
   });
 
   it('creates it and audits the creation', async () => {

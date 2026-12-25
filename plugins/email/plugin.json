@@ -29,6 +29,7 @@
     "paths": [
       "apps/api/src/capabilities/__tests__/email-delivery.capability.spec.ts",
       "apps/api/src/config/nodemailer-email.service.ts",
+      "apps/api/src/config/resend-email.service.spec.ts",
       "apps/api/src/config/resend-email.service.ts",
       "apps/api/src/config/resend.config.ts",
       "apps/api/src/config/smtp.config.ts"
@@ -81,6 +82,7 @@
   "files": {
     "apps/api/src/capabilities/__tests__/email-delivery.capability.spec.ts": "files/apps/api/src/capabilities/__tests__/email-delivery.capability.spec.ts",
     "apps/api/src/config/nodemailer-email.service.ts": "files/apps/api/src/config/nodemailer-email.service.ts",
+    "apps/api/src/config/resend-email.service.spec.ts": "files/apps/api/src/config/resend-email.service.spec.ts",
     "apps/api/src/config/resend-email.service.ts": "files/apps/api/src/config/resend-email.service.ts",
     "apps/api/src/config/resend.config.ts": "files/apps/api/src/config/resend.config.ts",
     "apps/api/src/config/smtp.config.ts": "files/apps/api/src/config/smtp.config.ts"

@@ -5,8 +5,13 @@ import type { ApiTokenEntity } from '../domain/api-token.entity';
 /**
  * Port for persisting and querying the API token aggregate. Implemented by the
  * TypeORM adapter in `api-token.repository.ts`.
+ *
+ * No `save`: a use is stamped on the row while a request holds a copy, and
+ * saving that copy would put `lastUsedAt` back. No `delete`: a revoked token is
+ * kept for the audit trail.
  */
-export interface ApiTokenRepositoryPort extends RepositoryPort<ApiTokenEntity> {
+export interface ApiTokenRepositoryPort
+  extends Omit<RepositoryPort<ApiTokenEntity>, 'save' | 'delete'> {
   /** Look a token up by the SHA-256 digest of the presented secret. */
   findOneByHash(tokenHash: string): Promise<Option<ApiTokenEntity>>;
 
@@ -26,6 +31,14 @@ export interface ApiTokenRepositoryPort extends RepositoryPort<ApiTokenEntity> {
    * aggregate — this runs on every request, so it stays a single UPDATE.
    */
   touchLastUsedAt(id: string, at: Date): Promise<void>;
+
+  /**
+   * Revoke the token at `now`, in one transaction that stages its
+   * `ApiTokenRevokedDomainEvent` and writes `revokedAt` alone. Resolves whether
+   * this call revoked it: one already revoked keeps its first timestamp and
+   * stages nothing.
+   */
+  revoke(id: string, now: Date): Promise<boolean>;
 
   /**
    * Revoke, at `now`, every token of `userId` not yet revoked whose pin names

@@ -5,11 +5,12 @@
 package config
 
 import (
-	"bufio"
 	"errors"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
+	"unicode"
 )
 
 // workspaceMarker identifies the monorepo root: the file that declares the
@@ -44,21 +45,14 @@ func LoadDotenv(root string) error {
 }
 
 func applyFile(path string) error {
-	f, err := os.Open(path) //nolint:gosec // path is <workspace root>/.env, derived from a marker file, not from input
+	src, err := os.ReadFile(path) //nolint:gosec // path is <workspace root>/.env, derived from a marker file, not from input
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
 	if err != nil {
 		return err
 	}
-	defer func() { _ = f.Close() }()
-
-	sc := bufio.NewScanner(f)
-	for sc.Scan() {
-		key, value, ok := parseLine(sc.Text())
-		if !ok {
-			continue
-		}
+	for key, value := range parseDotenv(string(src)) {
 		if _, exists := os.LookupEnv(key); exists {
 			continue
 		}
@@ -66,98 +60,51 @@ func applyFile(path string) error {
 			return err
 		}
 	}
-	return sc.Err()
+	return nil
 }
 
-// parseLine splits one line into a variable, or reports that the line
-// holds none: blank, a comment, no `=`, or a key or value the process could
-// not set. A line `dotenv` would ignore is ignored here too, rather than
-// turned into an os.Setenv error that fails boot.
-func parseLine(raw string) (key, value string, ok bool) {
-	// A byte-order mark is whitespace to dotenv's parser, not part of the
-	// first key.
-	line := strings.TrimSpace(strings.TrimPrefix(raw, "\ufeff"))
-	if line == "" || strings.HasPrefix(line, "#") {
-		return "", "", false
-	}
-	if rest, found := strings.CutPrefix(line, "export"); found && rest != "" && (rest[0] == ' ' || rest[0] == '\t') {
-		line = strings.TrimLeft(rest, " \t")
-	}
-	key, value, ok = strings.Cut(line, "=")
-	if !ok {
-		return "", "", false
-	}
-	key = strings.TrimSpace(key)
-	value = parseValue(value)
-	if !validKey(key) || strings.ContainsRune(value, 0) {
-		return "", "", false
-	}
-	return key, value, true
-}
+// assignment is the LINE pattern of the `dotenv` package `@flama/env`
+// parses with, `\s` spelled out as JavaScript's. A quoted value may span lines
+// and be followed by a comment; a bare one ends at the first `#`.
+var assignment = regexp.MustCompile(strings.ReplaceAll(
+	`(?m)^\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)`+
+		`(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`+"`(?:\\\\`|[^`])*`"+`|[^#\r\n]+)?`+
+		`\s*(?:#.*)?$`,
+	`\s`, `[\s\v\p{Z}\x{FEFF}]`))
 
-// parseValue handles the dotenv quoting rules `@flama/env` accepts: bare
-// values lose trailing comments and whitespace, quoted values keep
-// everything inside the quotes and may be followed by a comment.
-func parseValue(raw string) string {
-	v := strings.TrimSpace(raw)
-	if inner, ok := quoted(v); ok {
-		return inner
-	}
-	if len(v) >= 2 {
-		switch {
-		case v[0] == '"' && v[len(v)-1] == '"':
-			return strings.ReplaceAll(v[1:len(v)-1], `\n`, "\n")
-		case v[0] == '\'' && v[len(v)-1] == '\'':
-			return v[1 : len(v)-1]
+// parseDotenv reads a file as `@flama/env` does, so one .env means the same
+// to the API and to a Go service; the last assignment of a key wins, and
+// text that assigns nothing is skipped. testdata/dotenv-cases.json is what
+// `dotenv` answers. A value holding a NUL is skipped too: os.Setenv refuses it,
+// and the service would not boot over one stray line.
+func parseDotenv(src string) map[string]string {
+	src = strings.ReplaceAll(strings.ReplaceAll(src, "\r\n", "\n"), "\r", "\n")
+	values := map[string]string{}
+	for _, m := range assignment.FindAllStringSubmatch(src, -1) {
+		if value := unquote(strings.TrimFunc(m[2], isSpace)); !strings.ContainsRune(value, 0) {
+			values[m[1]] = value
 		}
 	}
-	if i := strings.Index(v, " #"); i >= 0 {
-		v = strings.TrimSpace(v[:i])
+	return values
+}
+
+// unquote drops one pair of matching quotes. Only a value that opens with a
+// double quote has its `\n` and `\r` expanded.
+func unquote(v string) string {
+	if v == "" {
+		return v
+	}
+	quote := v[0]
+	if len(v) >= 2 && strings.IndexByte("'\"`", quote) >= 0 && v[len(v)-1] == quote {
+		v = v[1 : len(v)-1]
+	}
+	if quote == '"' {
+		v = strings.ReplaceAll(strings.ReplaceAll(v, `\n`, "\n"), `\r`, "\r")
 	}
 	return v
 }
 
-// quoted reads a value that opens with a quote and closes at the first
-// matching (for double quotes, unescaped) quote, followed by nothing or a
-// comment — `KEY="value" # note` is "value", as dotenv reads it.
-func quoted(v string) (string, bool) {
-	if len(v) < 2 || (v[0] != '"' && v[0] != '\'') {
-		return "", false
-	}
-	q := v[0]
-	for i := 1; i < len(v); i++ {
-		if q == '"' && v[i] == '\\' {
-			i++ // \" does not close
-			continue
-		}
-		if v[i] != q {
-			continue
-		}
-		rest := strings.TrimSpace(v[i+1:])
-		if rest != "" && rest[0] != '#' {
-			return "", false
-		}
-		inner := v[1:i]
-		if q == '"' {
-			inner = strings.ReplaceAll(inner, `\n`, "\n")
-		}
-		return inner, true
-	}
-	return "", false
-}
-
-// validKey is the key grammar `dotenv` (and so `@flama/env`) accepts:
-// letters, digits, `_`, `.` and `-`.
-func validKey(key string) bool {
-	if key == "" {
-		return false
-	}
-	for i := 0; i < len(key); i++ {
-		switch c := key[i]; {
-		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9', c == '_', c == '.', c == '-':
-		default:
-			return false
-		}
-	}
-	return true
+// isSpace is what JavaScript trims: a byte order mark is a space there, a NEL is not.
+func isSpace(r rune) bool {
+	return r == '\uFEFF' || (r != '\u0085' && unicode.IsSpace(r))
 }

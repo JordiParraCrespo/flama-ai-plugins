@@ -143,3 +143,54 @@ func TestUnauthenticatedUpgradeIsRefused(t *testing.T) {
 		t.Fatalf("code = %d", rec.Code)
 	}
 }
+
+// Events keep flowing while a ping waits for its pong. A writer that waits
+// with it holds every event for as long as the peer takes to answer, and a
+// queue that fills meanwhile drops the client as too slow.
+func TestEventsArriveWhileAPingWaitsForItsPong(t *testing.T) {
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	opts := DefaultOptions()
+	opts.PingInterval = 20 * time.Millisecond
+	opts.WriteTimeout = 30 * time.Second
+	hub := NewHub(logger, opts)
+	principal := &auth.Principal{ID: "k1", Kind: auth.KindAPIKey, Scopes: scope.NewSet("events:read")}
+	handler := Handler(hub, &problem.Writer{}, logger, nil)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		handler.ServeHTTP(w, r.WithContext(auth.WithPrincipal(r.Context(), principal)))
+	}))
+	defer srv.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	pinged := make(chan struct{}, 1)
+	c, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(srv.URL, "http"), &websocket.DialOptions{
+		OnPingReceived: func(context.Context, []byte) bool {
+			select {
+			case pinged <- struct{}{}:
+			default:
+			}
+			return false // never answered
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.CloseNow()
+
+	var in Envelope
+	if err := wsjson.Read(ctx, c, &in); err != nil || in.Type != TypeHello {
+		t.Fatalf("hello: %+v %v", in, err)
+	}
+	_ = wsjson.Write(ctx, c, Envelope{Type: TypeSubscribe, ID: "1", Topics: []string{"jobs"}})
+	if err := wsjson.Read(ctx, c, &in); err != nil || in.Type != TypeSubscribed {
+		t.Fatalf("subscribed: %+v %v", in, err)
+	}
+
+	go func() {
+		<-pinged
+		hub.Publish("jobs", "job.updated", map[string]string{"id": "j1"})
+	}()
+	if err := wsjson.Read(ctx, c, &in); err != nil || in.Event != "job.updated" {
+		t.Fatalf("no event while the ping waited: %+v %v", in, err)
+	}
+}
