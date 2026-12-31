@@ -1,24 +1,10 @@
 import type { BetterAuthOptions } from 'better-auth';
 import type { SocialProviders } from 'better-auth/social-providers';
+import { splitName } from './better-auth.util';
 // flama:begin oauth
 
 import { readOAuthConfig } from '../../config/oauth.config';
 // flama:end oauth
-
-/**
- * Splits a provider-supplied display name into first/last name parts so that
- * social sign-ups populate the same `firstName` / `lastName` fields used by the
- * email/password flow and the rest of the app.
- */
-export function splitName(name?: string | null): {
-  firstName: string;
-  lastName: string;
-} {
-  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return { firstName: 'User', lastName: '' };
-  const [firstName, ...rest] = parts;
-  return { firstName, lastName: rest.join(' ') };
-}
 
 /**
  * The policy every social provider signs in with, spread into each one's

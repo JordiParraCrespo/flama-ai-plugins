@@ -89,6 +89,7 @@ is short of, the more precise `TOKEN_*` codes are used instead.
 | Code                           | Title          | HTTP |
 | ------------------------------ | -------------- | ---- |
 | `USER_001` <a id="user_001" /> | User not found | 404  |
+| `USER_005` <a id="user_005" /> | Only a superadmin can change a superadmin’s account | 403  |
 
 ## Profile
 
@@ -160,6 +161,7 @@ member (`ungrantableScopes`) as well as in `detail`.
 | `ROLE_005` <a id="role_005" /> | A role cannot be granted permissions its author does not hold               | 403  |
 | `ROLE_006` <a id="role_006" /> | A role belonging to another organization cannot be modified                 | 403  |
 | `ROLE_008` <a id="role_008" /> | A role is created inside an organization                                    | 400  |
+| `ROLE_009` <a id="role_009" /> | Only a superadmin can change the superadmin role                            | 403  |
 
 ## Authorization
 

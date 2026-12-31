@@ -6,6 +6,7 @@ import { auth } from '../../auth/infrastructure/better-auth.config';
 import {
   asRecord,
   betterAuthHeaders,
+  splitName,
   unwrapArray,
 } from '../../auth/infrastructure/better-auth.util';
 import { AdminUserMapper } from '../admin-user.mapper';
@@ -84,6 +85,7 @@ export class AdminAuthGateway implements AdminAuthPort {
           name: input.name,
           password: input.password,
           role: input.role ? asAdminRole(input.role) : undefined,
+          data: splitName(input.name),
         },
         headers: betterAuthHeaders(headers),
       }),

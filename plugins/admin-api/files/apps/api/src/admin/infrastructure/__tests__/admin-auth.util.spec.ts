@@ -26,6 +26,10 @@ describe('mapAdminError', () => {
     expect(map('YOU_CANNOT_IMPERSONATE_ADMINS', 403)).toBe(AdminErrors.NOT_ALLOWED);
   });
 
+  it('says a superadmin’s account is what was refused', () => {
+    expect(map('SUPERADMIN_PROTECTED', 403)).toBe(AdminErrors.SUPERADMIN_PROTECTED);
+  });
+
   it('collapses the YOU_ARE_NOT_ALLOWED_TO_* family onto NOT_ALLOWED', () => {
     for (const code of [
       'YOU_ARE_NOT_ALLOWED_TO_LIST_USERS',

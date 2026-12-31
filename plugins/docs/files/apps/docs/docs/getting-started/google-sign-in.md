@@ -20,7 +20,7 @@ provider on.
 | Credentials           | `apps/api/src/config/oauth.config.ts`                                                | The `oauth` config section: `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, validated  |
 | Provider registration | `apps/api/src/auth/infrastructure/oauth-providers.config.ts`                         | Adds `google` to Better Auth's `socialProviders` **only** when both are set         |
 | Callback route        | Better Auth                                                                          | Serves `${BETTER_AUTH_URL}/api/auth/callback/google`                                |
-| Name mapping          | `apps/api/src/auth/infrastructure/oauth-providers.config.ts` (`splitName`)           | Splits Google's `name` into the app's `firstName` / `lastName`                      |
+| Name mapping          | `apps/api/src/auth/infrastructure/better-auth.util.ts` (`splitName`)                 | Splits Google's `name` into the app's `firstName` / `lastName`                      |
 | Capability detection  | `apps/api/src/capabilities/capabilities.module.ts`                                   | Resolves `google_oauth` from config at boot, logs it, serves it over HTTP           |
 | Capability endpoint   | `GET /api/v1/health/capabilities`                                                    | Tells clients whether the provider is configured                                    |
 | Web button            | `apps/web/src/lib/social-providers.ts`, drawn by the kit's `SocialLoginButtons`      | Renders only when the capability read says Google is available                      |

@@ -107,6 +107,17 @@ describe('AdminAuthGateway', () => {
     );
   });
 
+  // Regression: the account's row needs both names, so a request that sent only
+  // the one was answered 502.
+  it('creates a user with the first and last name its row needs', async () => {
+    api.createUser.mockResolvedValue(userRecord);
+    await service.createUser(headers, { email: 'a@b.com', name: 'Ada King Lovelace' });
+    expect(api.createUser.mock.calls[0][0].body).toMatchObject({
+      name: 'Ada King Lovelace',
+      data: { firstName: 'Ada', lastName: 'King Lovelace' },
+    });
+  });
+
   it('passes role undefined to createUser when none is given', async () => {
     api.createUser.mockResolvedValue(userRecord);
     await service.createUser(headers, {
