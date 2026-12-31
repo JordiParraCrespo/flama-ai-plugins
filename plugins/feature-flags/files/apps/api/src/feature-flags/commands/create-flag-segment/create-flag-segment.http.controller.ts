@@ -36,6 +36,11 @@ export class CreateFlagSegmentHttpController {
   @RequireScopes('flags:write')
   @ApiOperation({ summary: 'Create a flag segment' })
   @ApiResponse({ status: 201, type: FlagSegmentResponseDto })
+  @ApiProblemResponse({
+    status: 404,
+    description: 'Deleted by someone else before it could be answered',
+    code: 'FLAG_004',
+  })
   @ApiProblemResponse({ status: 409, description: 'Segment key taken', code: 'FLAG_005' })
   @ApiProblemResponse({ status: 422, description: 'Invalid segment conditions', code: 'FLAG_007' })
   async createFlagSegment(

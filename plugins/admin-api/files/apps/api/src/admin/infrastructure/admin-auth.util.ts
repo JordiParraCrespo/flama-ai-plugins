@@ -21,6 +21,9 @@ const BY_UPSTREAM_CODE: Readonly<Record<string, ErrorDefinition>> = {
   // impersonate one — a missing grant, not a request aimed at themselves.
   YOU_CANNOT_IMPERSONATE_ADMINS: AdminErrors.NOT_ALLOWED,
 
+  // Raised by the API's own guard on the admin plugin (`superadmin-guard.util.ts`).
+  SUPERADMIN_PROTECTED: AdminErrors.SUPERADMIN_PROTECTED,
+
   INVALID_ROLE_TYPE: AdminErrors.INVALID_ROLE,
   YOU_ARE_NOT_ALLOWED_TO_SET_NON_EXISTENT_VALUE: AdminErrors.INVALID_ROLE,
 

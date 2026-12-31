@@ -32,7 +32,7 @@ export class RevokeUserSessionHttpController {
   @RequireScopes('admin:write')
   @CheckPolicies({ action: 'manage', subject: 'User' })
   @ApiOperation({ summary: "Revoke one of a user's sessions by id" })
-  @ApiResponse({ status: 200, type: AdminSuccessResponseDto })
+  @ApiResponse({ status: 201, type: AdminSuccessResponseDto })
   @ApiProblemResponse({ status: 404, description: 'Session not found', code: 'ADMIN_009' })
   revokeUserSession(
     @Req() request: Request,

@@ -31,7 +31,7 @@ export class BanUserHttpController {
   @RequireScopes('admin:write')
   @CheckPolicies({ action: 'manage', subject: 'User' })
   @ApiOperation({ summary: 'Ban a user' })
-  @ApiResponse({ status: 200, type: AdminUserResponseDto })
+  @ApiResponse({ status: 201, type: AdminUserResponseDto })
   banUser(
     @Req() request: Request,
     @Param('id', ParseUUIDPipe) userId: string,

@@ -15,5 +15,6 @@ catalog, and the original survives as `upstreamCode`.
 | `ADMIN_007` <a id="admin_007" /> | The admin service rejected this request                           | 400  |
 | `ADMIN_008` <a id="admin_008" /> | The admin service failed to handle this request                   | 502  |
 | `ADMIN_009` <a id="admin_009" /> | No such session for that user                                     | 404  |
+| `ADMIN_010` <a id="admin_010" /> | Only a superadmin can change a superadmin’s account               | 403  |
 
 <!-- flama:end admin-api -->

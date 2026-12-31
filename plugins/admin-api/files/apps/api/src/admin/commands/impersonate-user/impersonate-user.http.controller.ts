@@ -31,7 +31,7 @@ export class ImpersonateUserHttpController {
   @RequireScopes('admin:write')
   @CheckPolicies({ action: 'manage', subject: 'User' })
   @ApiOperation({ summary: 'Impersonate a user (issues an impersonation session)' })
-  @ApiResponse({ status: 200, type: AdminUserResponseDto })
+  @ApiResponse({ status: 201, type: AdminUserResponseDto })
   async impersonateUser(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,

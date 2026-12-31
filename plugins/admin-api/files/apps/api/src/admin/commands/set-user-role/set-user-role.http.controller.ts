@@ -31,7 +31,7 @@ export class SetUserRoleHttpController {
   @RequireScopes('admin:write')
   @CheckPolicies({ action: 'manage', subject: 'User' })
   @ApiOperation({ summary: "Set a user's global role" })
-  @ApiResponse({ status: 200, type: AdminUserResponseDto })
+  @ApiResponse({ status: 201, type: AdminUserResponseDto })
   setUserRole(
     @Req() request: Request,
     @Param('id', ParseUUIDPipe) userId: string,

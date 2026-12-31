@@ -21,7 +21,7 @@ export class StopImpersonatingHttpController {
   @Version('1')
   @RequireScopes('admin:write')
   @ApiOperation({ summary: 'Stop impersonating and restore the admin session' })
-  @ApiResponse({ status: 200, type: AdminUserResponseDto })
+  @ApiResponse({ status: 201, type: AdminUserResponseDto })
   async stopImpersonating(
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
